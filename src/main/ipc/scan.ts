@@ -2,13 +2,9 @@ import { cpus } from 'node:os'
 import { ipcMain, type BrowserWindow } from 'electron'
 import { IPC } from '@shared/ipc'
 import type { ChildrenRequest, ChildrenResult, StartScanResult } from '@shared/scan'
+import { chooseConcurrency } from '../scanner/concurrency'
 import { WorkerExecutor } from '../scanner/executor'
 import { ScanManager, type ActiveScan } from '../scanner/scan-manager'
-
-/** Worker count: leave one core to the UI, between 2 and 8. */
-export function defaultConcurrency(): number {
-  return Math.min(8, Math.max(2, cpus().length - 1))
-}
 
 /** The scan whose tree is currently browsable. Starting a new scan replaces it. */
 let current: ActiveScan | null = null
@@ -25,7 +21,7 @@ export function registerScanIpc(getWindow: () => BrowserWindow | null, workerPat
 
   const manager = new ScanManager({
     createExecutor: () => new WorkerExecutor(workerPath),
-    concurrency: defaultConcurrency(),
+    concurrency: chooseConcurrency(cpus().length, process.platform, process.env),
     onProgress: (progress) => send(IPC.scanProgress, progress)
   })
 
