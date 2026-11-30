@@ -23,6 +23,24 @@
     "refresh": "Actualiser",
     "usage": "{{percent}} % utilisé",
     "usedOfTotal": "{{used}} utilisés sur {{total}}",
-    "free": "{{free}} libres"
+    "free": "{{free}} libres",
+    "scan": "Analyser"
+  },
+  "scan": {
+    "title": "Analyse de {{path}}",
+    "none": "Aucune analyse pour l'instant. Choisissez un disque et cliquez sur Analyser.",
+    "back": "Retour aux disques",
+    "error": "Impossible de lancer l'analyse.",
+    "files": "Fichiers",
+    "folders": "Dossiers",
+    "skipped": "Ignorés",
+    "cancel": "Annuler",
+    "skippedList": "{{count}} éléments illisibles (permissions…)",
+    "status": {
+      "running": "Analyse en cours…",
+      "done": "Analyse terminée en {{duration}}.",
+      "cancelled": "Analyse annulée.",
+      "error": "Échec de l'analyse."
+    }
   }
 }

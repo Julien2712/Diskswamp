@@ -1,0 +1,186 @@
+import { join } from 'node:path'
+import type { ScanProgress, ScanSummary, SkippedEntry } from '@shared/scan'
+import type { DirJob, Executor } from './executor'
+import { TreeStore } from './tree-store'
+import type { DirResult, ScanOptions } from './types'
+
+export const DEFAULT_OPTIONS: ScanOptions = {
+  bigFileBytes: 1024 * 1024,
+  sizeOnDisk: false
+}
+
+const MAX_BATCH = 24
+const SKIPPED_SAMPLE_LIMIT = 500
+const PROGRESS_INTERVAL_MS = 100
+
+export interface ScanManagerOptions {
+  /** Called to create each executor (worker) of the pool. */
+  createExecutor: () => Executor
+  concurrency: number
+  scanOptions?: Partial<ScanOptions>
+  /** Throttled to at most one call every ~100 ms, plus one at the end. */
+  onProgress?: (progress: ScanProgress) => void
+}
+
+export interface ActiveScan {
+  scanId: number
+  store: TreeStore
+  /** Resolves when the scan is finished, cancelled or failed. Never rejects. */
+  done: Promise<ScanSummary>
+  cancel: () => void
+}
+
+/** Breadth-first parallel directory scan over a pool of executors. */
+export class ScanManager {
+  private nextScanId = 1
+
+  constructor(private readonly opts: ScanManagerOptions) {}
+
+  start(rootPath: string): ActiveScan {
+    const scanId = this.nextScanId++
+    const store = new TreeStore(rootPath)
+    const options: ScanOptions = { ...DEFAULT_OPTIONS, ...this.opts.scanOptions }
+    const startedAt = Date.now()
+    const executors: Executor[] = []
+    const queue: DirJob[] = [{ id: store.rootId, path: rootPath }]
+    const skippedSample: SkippedEntry[] = []
+
+    let cancelled = false
+    let inFlight = 0
+    let filesScanned = 0
+    let dirsScanned = 0
+    let bytesScanned = 0
+    let skipped = 0
+    let currentPath = rootPath
+    let lastProgress = 0
+    let finish: () => void = () => undefined
+    let fatal: string | undefined
+
+    const emitProgress = (force = false): void => {
+      const now = Date.now()
+      if (!force && now - lastProgress < PROGRESS_INTERVAL_MS) return
+      lastProgress = now
+      this.opts.onProgress?.({
+        scanId,
+        filesScanned,
+        dirsScanned,
+        bytesScanned,
+        skipped,
+        queued: queue.length,
+        currentPath,
+        elapsedMs: now - startedAt
+      })
+    }
+
+    const handleResults = (jobs: DirJob[], results: DirResult[]): void => {
+      for (const result of results) {
+        const job = jobs.find((j) => j.id === result.id)
+        const dirPath = job?.path ?? store.getPath(result.id)
+        const created = store.applyResult(result)
+        dirsScanned += 1
+        filesScanned += result.fileCount
+        bytesScanned += result.totalBytes
+        skipped += result.skippedFiles
+        currentPath = dirPath
+        if (result.error) {
+          skipped += 1
+          if (skippedSample.length < SKIPPED_SAMPLE_LIMIT) skippedSample.push({ path: dirPath, code: result.error })
+        }
+        for (const childId of created) {
+          const child = store.getNode(childId)
+          if (child) queue.push({ id: childId, path: join(dirPath, child.name) })
+        }
+      }
+    }
+
+    // Each executor handles a single batch at a time: busy ones are out of `idle`.
+    const idle: Executor[] = []
+
+    const runBatch = async (executor: Executor, jobs: DirJob[]): Promise<void> => {
+      try {
+        const results = await executor.run(jobs, options)
+        if (!cancelled) handleResults(jobs, results)
+      } catch (error) {
+        if (!cancelled) {
+          const code = error instanceof Error ? error.message : 'EWORKER'
+          handleResults(
+            jobs,
+            jobs.map((j): DirResult => ({
+              id: j.id, subdirs: [], bigFiles: [], smallBytes: 0, smallCount: 0,
+              fileCount: 0, totalBytes: 0, skippedFiles: 0, error: code
+            }))
+          )
+        }
+      } finally {
+        idle.push(executor)
+        inFlight -= 1
+        emitProgress()
+        pump()
+      }
+    }
+
+    function pump(): void {
+      if (cancelled) return
+      while (queue.length > 0 && idle.length > 0) {
+        const executor = idle.pop()
+        if (!executor) break
+        const size = Math.min(MAX_BATCH, Math.max(1, Math.ceil(queue.length / executors.length)))
+        const jobs = queue.splice(0, size)
+        inFlight += 1
+        void runBatch(executor, jobs)
+      }
+      if (queue.length === 0 && inFlight === 0) finish()
+    }
+
+    const done = new Promise<ScanSummary>((resolve) => {
+      let finished = false
+      finish = (): void => {
+        if (finished) return
+        finished = true
+        emitProgress(true)
+        void Promise.allSettled(executors.map((e) => e.dispose())).then(() => {
+          const node = store.getNode(store.rootId)
+          resolve({
+            scanId,
+            rootPath,
+            rootNodeId: store.rootId,
+            status: fatal ? 'error' : cancelled ? 'cancelled' : 'done',
+            totalBytes: node?.size ?? 0,
+            files: node?.files ?? 0,
+            dirs: dirsScanned,
+            skipped,
+            skippedSample,
+            elapsedMs: Date.now() - startedAt,
+            ...(fatal ? { errorMessage: fatal } : {})
+          })
+        })
+      }
+    })
+
+    try {
+      const count = Math.max(1, this.opts.concurrency)
+      for (let i = 0; i < count; i++) {
+        const executor = this.opts.createExecutor()
+        executors.push(executor)
+        idle.push(executor)
+      }
+    } catch (error) {
+      fatal = error instanceof Error ? error.message : String(error)
+      queue.length = 0
+    }
+    // Defer so callers can attach handlers before the first progress event.
+    queueMicrotask(pump)
+
+    return {
+      scanId,
+      store,
+      done,
+      cancel: (): void => {
+        if (cancelled) return
+        cancelled = true
+        queue.length = 0
+        finish()
+      }
+    }
+  }
+}

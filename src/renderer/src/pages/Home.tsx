@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
+import { useScan } from '../hooks/ScanContext'
 import type { AppInfo } from '@shared/ipc'
 import { DriveCard } from '../components/DriveCard'
 import { useDrives } from '../hooks/useDrives'
@@ -8,6 +10,8 @@ export function Home() {
   const { t } = useTranslation()
   const [info, setInfo] = useState<AppInfo | null>(null)
   const { drives, loading, error, refresh } = useDrives()
+  const { start } = useScan()
+  const navigate = useNavigate()
 
   useEffect(() => {
     let cancelled = false
@@ -51,7 +55,14 @@ export function Home() {
       )}
       <div className="grid gap-4 sm:grid-cols-2" data-testid="drive-list">
         {drives.map((drive) => (
-          <DriveCard key={drive.id} drive={drive} />
+          <DriveCard
+            key={drive.id}
+            drive={drive}
+            onScan={(d) => {
+              void start(d.mountPoint)
+              void navigate('/scan')
+            }}
+          />
         ))}
       </div>
 

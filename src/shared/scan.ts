@@ -1,0 +1,70 @@
+export type ScanStatus = 'running' | 'done' | 'cancelled' | 'error'
+
+export interface ScanProgress {
+  scanId: number
+  filesScanned: number
+  dirsScanned: number
+  bytesScanned: number
+  /** Entries that could not be read (permissions, vanished files...). */
+  skipped: number
+  /** Directories waiting to be scanned. */
+  queued: number
+  currentPath: string
+  elapsedMs: number
+}
+
+export interface SkippedEntry {
+  path: string
+  /** Node error code (EPERM, EACCES, ENOENT...). */
+  code: string
+}
+
+export interface ScanSummary {
+  scanId: number
+  rootPath: string
+  rootNodeId: number
+  status: ScanStatus
+  totalBytes: number
+  files: number
+  dirs: number
+  skipped: number
+  /** First skipped entries, for display. */
+  skippedSample: SkippedEntry[]
+  elapsedMs: number
+  errorMessage?: string
+}
+
+export type EntryKind = 'dir' | 'file' | 'small'
+
+/** One row of the explorer: a folder, a big file, or the bucket of small files of a folder. */
+export interface TreeEntry {
+  kind: EntryKind
+  /** Node id for folders, null otherwise. */
+  nodeId: number | null
+  name: string
+  /** Absolute path (for `small`, the path of the containing folder). */
+  path: string
+  size: number
+  /** Recursive file count for folders, file count for `small`, 1 for a file. */
+  items: number
+  mtimeMs: number | null
+  hasChildren: boolean
+}
+
+export interface ChildrenRequest {
+  scanId: number
+  nodeId: number
+  limit?: number
+}
+
+export interface ChildrenResult {
+  entries: TreeEntry[]
+  totalEntries: number
+  nodeSize: number
+}
+
+export interface StartScanResult {
+  scanId: number
+  rootNodeId: number
+  rootPath: string
+}

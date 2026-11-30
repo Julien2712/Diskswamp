@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Home } from '../pages/Home'
+import { Scan } from '../pages/Scan'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 
 export function App() {
@@ -16,6 +17,7 @@ export function App() {
       <main className="flex-1 p-6">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/scan" element={<Scan />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

@@ -8,7 +8,7 @@ function barColor(percent: number): string {
   return 'bg-sky-500'
 }
 
-export function DriveCard({ drive }: { drive: DriveInfo }) {
+export function DriveCard({ drive, onScan }: { drive: DriveInfo; onScan: (drive: DriveInfo) => void }) {
   const { t, i18n } = useTranslation()
   const percent = usedPercent(drive.usedBytes, drive.totalBytes)
   const title = drive.label ? `${drive.label} (${drive.mountPoint})` : drive.mountPoint
@@ -41,6 +41,14 @@ export function DriveCard({ drive }: { drive: DriveInfo }) {
       <p className="text-xs text-slate-500">
         {t('drives.free', { free: formatBytes(drive.freeBytes, i18n.language) })}
       </p>
+      <button
+        type="button"
+        onClick={() => onScan(drive)}
+        className="mt-3 rounded bg-sky-600 px-3 py-1 text-sm text-white hover:bg-sky-700"
+        data-testid="scan-button"
+      >
+        {t('drives.scan')}
+      </button>
     </article>
   )
 }

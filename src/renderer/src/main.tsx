@@ -4,6 +4,7 @@ import { HashRouter } from 'react-router-dom'
 import './i18n'
 import './styles.css'
 import { App } from './app/App'
+import { ScanProvider } from './hooks/ScanContext'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Root element not found')
@@ -11,7 +12,9 @@ if (!root) throw new Error('Root element not found')
 createRoot(root).render(
   <StrictMode>
     <HashRouter>
-      <App />
+      <ScanProvider>
+        <App />
+      </ScanProvider>
     </HashRouter>
   </StrictMode>
 )

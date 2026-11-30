@@ -2,6 +2,13 @@ import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain, session, shell } from 'electron'
 import { IPC, type AppInfo } from '@shared/ipc'
 import { registerDrivesIpc } from './ipc/drives'
+import { registerScanIpc } from './ipc/scan'
+import scanWorkerPath from './scanner/scan-worker?modulePath'
+
+// Directory stats go through libuv's threadpool: a larger pool keeps many workers busy.
+process.env['UV_THREADPOOL_SIZE'] ??= '32'
+
+let mainWindow: BrowserWindow | null = null
 
 const isDev = !app.isPackaged && process.env['ELECTRON_RENDERER_URL'] !== undefined
 
@@ -51,6 +58,7 @@ function registerIpc(): void {
     (): AppInfo => ({ name: app.getName(), version: app.getVersion(), platform: process.platform })
   )
   registerDrivesIpc()
+  registerScanIpc(() => mainWindow, scanWorkerPath)
 }
 
 void app.whenReady().then(() => {
@@ -65,9 +73,9 @@ void app.whenReady().then(() => {
     })
   }
   registerIpc()
-  createWindow()
+  mainWindow = createWindow()
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+    if (BrowserWindow.getAllWindows().length === 0) mainWindow = createWindow()
   })
 })
 
