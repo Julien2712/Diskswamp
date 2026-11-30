@@ -1,0 +1,76 @@
+import { join } from 'node:path'
+import { app, BrowserWindow, ipcMain, session, shell } from 'electron'
+import { IPC, type AppInfo } from '@shared/ipc'
+import { registerDrivesIpc } from './ipc/drives'
+
+const isDev = !app.isPackaged && process.env['ELECTRON_RENDERER_URL'] !== undefined
+
+// 100% local: forbid any remote content in production.
+const PROD_CSP =
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; " +
+  "connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+
+function createWindow(): BrowserWindow {
+  const win = new BrowserWindow({
+    width: 1200,
+    height: 780,
+    minWidth: 900,
+    minHeight: 600,
+    show: false,
+    title: 'DiskSweep',
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
+  })
+
+  win.once('ready-to-show', () => win.show())
+
+  // Never navigate away or open new windows inside the app.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://')) void shell.openExternal(url)
+    return { action: 'deny' }
+  })
+  win.webContents.on('will-navigate', (event) => event.preventDefault())
+
+  const devUrl = process.env['ELECTRON_RENDERER_URL']
+  if (isDev && devUrl) {
+    void win.loadURL(devUrl)
+  } else {
+    void win.loadFile(join(__dirname, '../renderer/index.html'))
+  }
+  return win
+}
+
+function registerIpc(): void {
+  ipcMain.handle(
+    IPC.appInfo,
+    (): AppInfo => ({ name: app.getName(), version: app.getVersion(), platform: process.platform })
+  )
+  registerDrivesIpc()
+}
+
+void app.whenReady().then(() => {
+  if (!isDev) {
+    session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+      callback({
+        responseHeaders: {
+          ...details.responseHeaders,
+          'Content-Security-Policy': [PROD_CSP]
+        }
+      })
+    })
+  }
+  registerIpc()
+  createWindow()
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  })
+})
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit()
+})

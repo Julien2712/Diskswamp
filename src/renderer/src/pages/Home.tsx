@@ -1,0 +1,65 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { AppInfo } from '@shared/ipc'
+import { DriveCard } from '../components/DriveCard'
+import { useDrives } from '../hooks/useDrives'
+
+export function Home() {
+  const { t } = useTranslation()
+  const [info, setInfo] = useState<AppInfo | null>(null)
+  const { drives, loading, error, refresh } = useDrives()
+
+  useEffect(() => {
+    let cancelled = false
+    window.api
+      .getAppInfo()
+      .then((value) => {
+        if (!cancelled) setInfo(value)
+      })
+      .catch(() => {
+        // preload unavailable (e.g. plain browser): ignore
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  return (
+    <section className="mx-auto max-w-4xl space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-semibold" data-testid="home-title">
+          {t('home.title')}
+        </h2>
+        <button
+          type="button"
+          onClick={refresh}
+          className="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800"
+        >
+          {t('drives.refresh')}
+        </button>
+      </div>
+      <p className="text-slate-600 dark:text-slate-300">{t('app.tagline')}</p>
+
+      {loading && <p className="text-sm text-slate-500">{t('drives.loading')}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {t('drives.error')}
+        </p>
+      )}
+      {!loading && !error && drives.length === 0 && (
+        <p className="text-sm text-slate-500">{t('drives.empty')}</p>
+      )}
+      <div className="grid gap-4 sm:grid-cols-2" data-testid="drive-list">
+        {drives.map((drive) => (
+          <DriveCard key={drive.id} drive={drive} />
+        ))}
+      </div>
+
+      {info && (
+        <p className="text-xs text-slate-400" data-testid="app-version">
+          {t('home.version', { version: info.version, platform: info.platform })}
+        </p>
+      )}
+    </section>
+  )
+}

@@ -1,0 +1,28 @@
+{
+  "app": {
+    "name": "DiskSweep",
+    "tagline": "Voyez ce qui remplit vos disques. 100 % local, rien ne quitte votre ordinateur."
+  },
+  "nav": {
+    "drives": "Disques",
+    "explorer": "Explorateur",
+    "insights": "Analyses",
+    "settings": "Paramètres"
+  },
+  "home": {
+    "title": "Vos disques",
+    "version": "Version {{version}} sur {{platform}}"
+  },
+  "settings": {
+    "language": "Langue"
+  },
+  "drives": {
+    "loading": "Détection des disques…",
+    "error": "Impossible de lire la liste des disques.",
+    "empty": "Aucun disque détecté.",
+    "refresh": "Actualiser",
+    "usage": "{{percent}} % utilisé",
+    "usedOfTotal": "{{used}} utilisés sur {{total}}",
+    "free": "{{free}} libres"
+  }
+}

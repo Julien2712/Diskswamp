@@ -1,0 +1,20 @@
+const UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'] as const
+
+/** Formats a byte count (base 1024, like Windows Explorer) with locale-aware decimals. */
+export function formatBytes(bytes: number, locale = 'en'): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return `0\u00a0${UNITS[0]}`
+  const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), UNITS.length - 1)
+  const value = bytes / 1024 ** exponent
+  const digits = exponent === 0 || value >= 100 ? 0 : value >= 10 ? 1 : 2
+  const formatted = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: digits
+  }).format(value)
+  return `${formatted}\u00a0${UNITS[exponent]}`
+}
+
+/** Used share of a drive, clamped to 0..100. */
+export function usedPercent(usedBytes: number, totalBytes: number): number {
+  if (totalBytes <= 0) return 0
+  return Math.min(100, Math.max(0, (usedBytes / totalBytes) * 100))
+}
