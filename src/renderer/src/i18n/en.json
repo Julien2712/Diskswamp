@@ -41,6 +41,17 @@
       "done": "Scan finished in {{duration}}.",
       "cancelled": "Scan cancelled.",
       "error": "Scan failed."
-    }
+    },
+    "mode": {
+      "mft": "Fast mode: NTFS Master File Table read.",
+      "classic": "Standard mode: folder-by-folder scan."
+    },
+    "admin": {
+      "title": "Faster scan available",
+      "body": "Run DiskSweep as administrator to read the NTFS table directly: a scan of a whole drive then takes a few seconds. Nothing is sent anywhere, the volume is only read.",
+      "button": "Restart as administrator",
+      "refused": "The request was cancelled or is not available."
+    },
+    "fastError": "Fast mode failed, the standard scan was used instead ({{message}})."
   }
 }

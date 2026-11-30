@@ -19,8 +19,16 @@ export interface SkippedEntry {
   code: string
 }
 
+export type ScanMode = 'mft' | 'classic'
+export type FastUnavailableReason = 'not-admin' | 'not-ntfs' | 'error'
+
 export interface ScanSummary {
   scanId: number
+  /** `mft` = fast NTFS Master File Table read, `classic` = directory walk. */
+  mode: ScanMode
+  /** Why the fast mode was not used on a platform/drive where it exists. */
+  fastUnavailable?: FastUnavailableReason
+  fastMessage?: string
   rootPath: string
   rootNodeId: number
   status: ScanStatus

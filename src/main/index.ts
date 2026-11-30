@@ -4,6 +4,8 @@ import { IPC, type AppInfo } from '@shared/ipc'
 import { registerDrivesIpc } from './ipc/drives'
 import { registerScanIpc } from './ipc/scan'
 import scanWorkerPath from './scanner/scan-worker?modulePath'
+import mftWorkerPath from './scanner/mft/mft-worker?modulePath'
+import { registerElevateIpc } from './ipc/elevate'
 
 // Directory stats go through libuv's threadpool: a larger pool keeps many workers busy.
 process.env['UV_THREADPOOL_SIZE'] ??= '32'
@@ -58,7 +60,8 @@ function registerIpc(): void {
     (): AppInfo => ({ name: app.getName(), version: app.getVersion(), platform: process.platform })
   )
   registerDrivesIpc()
-  registerScanIpc(() => mainWindow, scanWorkerPath)
+  registerScanIpc(() => mainWindow, scanWorkerPath, mftWorkerPath)
+  registerElevateIpc()
 }
 
 void app.whenReady().then(() => {

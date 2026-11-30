@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useScan } from '../hooks/ScanContext'
@@ -12,6 +13,14 @@ export function Scan() {
   const { t, i18n } = useTranslation()
   const { scan, progress, summary, running, error, cancel } = useScan()
   const nf = new Intl.NumberFormat(i18n.language)
+  const [elevationRefused, setElevationRefused] = useState(false)
+
+  const relaunch = (): void => {
+    setElevationRefused(false)
+    void window.api.relaunchAsAdmin().then((ok) => {
+      if (!ok) setElevationRefused(true)
+    })
+  }
 
   if (!scan && !error) {
     return (
@@ -57,6 +66,37 @@ export function Scan() {
         )}
         <Link to="/" className="text-sm text-sky-600 underline">{t('scan.back')}</Link>
       </div>
+
+      {summary?.status === 'done' && (
+        <p className="text-sm text-slate-500" data-testid="scan-mode">
+          {t(`scan.mode.${summary.mode}`)}
+        </p>
+      )}
+
+      {summary?.fastUnavailable === 'not-admin' && (
+        <div
+          role="note"
+          className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+          data-testid="admin-banner"
+        >
+          <p className="font-medium">{t('scan.admin.title')}</p>
+          <p className="mt-1">{t('scan.admin.body')}</p>
+          <button
+            type="button"
+            onClick={relaunch}
+            className="mt-3 rounded bg-amber-600 px-3 py-1.5 text-white hover:bg-amber-700"
+          >
+            {t('scan.admin.button')}
+          </button>
+          {elevationRefused && <p className="mt-2 text-red-700 dark:text-red-300">{t('scan.admin.refused')}</p>}
+        </div>
+      )}
+
+      {summary?.fastUnavailable === 'error' && (
+        <p className="text-xs text-slate-500" data-testid="fast-error">
+          {t('scan.fastError', { message: summary.fastMessage ?? '' })}
+        </p>
+      )}
 
       {summary && summary.skippedSample.length > 0 && (
         <details className="text-sm">

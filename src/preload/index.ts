@@ -17,7 +17,8 @@ const api: DiskSweepApi = {
   cancelScan: () => ipcRenderer.invoke(IPC.scanCancel),
   getChildren: (request) => ipcRenderer.invoke(IPC.scanChildren, request),
   onScanProgress: (callback) => subscribe<ScanProgress>(IPC.scanProgress, callback),
-  onScanDone: (callback) => subscribe<ScanSummary>(IPC.scanDone, callback)
+  onScanDone: (callback) => subscribe<ScanSummary>(IPC.scanDone, callback),
+  relaunchAsAdmin: () => ipcRenderer.invoke(IPC.relaunchAsAdmin)
 }
 
 contextBridge.exposeInMainWorld('api', api)

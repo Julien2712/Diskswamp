@@ -30,6 +30,15 @@ npm run dist       # package the app
 
 Windows is the primary target; the code is kept portable for macOS and Linux.
 
+## Scan modes
+
+- **Standard** (all platforms, no special rights): parallel folder-by-folder walk in worker threads. Unreadable folders (permissions) are counted and listed, never fatal.
+- **Fast** (Windows, NTFS drives, administrator): reads the NTFS Master File Table directly, like WizTree, so a whole drive is scanned in a few seconds. DiskSweep offers to restart as administrator when it detects it would help; the volume is only ever opened read-only, and nothing leaves your computer. If anything goes wrong it silently falls back to the standard mode.
+
+Set `DISKSWEEP_WORKERS=<n>` to tune the number of workers of the standard mode.
+
+Known limits of the fast mode: files whose data attribute is stored in an extension record use the size cached in the directory entry; alternate data streams are ignored; hard links are counted once.
+
 ## License
 
 [MIT](LICENSE)

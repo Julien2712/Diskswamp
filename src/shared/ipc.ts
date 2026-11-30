@@ -9,7 +9,8 @@ export const IPC = {
   scanCancel: 'scan:cancel',
   scanChildren: 'scan:children',
   scanProgress: 'scan:progress',
-  scanDone: 'scan:done'
+  scanDone: 'scan:done',
+  relaunchAsAdmin: 'app:relaunch-admin'
 } as const
 
 export interface AppInfo {
@@ -29,4 +30,6 @@ export interface DiskSweepApi {
   /** Subscribe to live progress; returns an unsubscribe function. */
   onScanProgress(callback: (progress: ScanProgress) => void): () => void
   onScanDone(callback: (summary: ScanSummary) => void): () => void
+  /** Windows only: restarts the app with administrator rights. Resolves false if refused/unavailable. */
+  relaunchAsAdmin(): Promise<boolean>
 }

@@ -3,6 +3,7 @@ import { ipcMain, type BrowserWindow } from 'electron'
 import { IPC } from '@shared/ipc'
 import type { ChildrenRequest, ChildrenResult, StartScanResult } from '@shared/scan'
 import { chooseConcurrency } from '../scanner/concurrency'
+import { createMftRunner } from '../scanner/mft/mft-runner'
 import { WorkerExecutor } from '../scanner/executor'
 import { ScanManager, type ActiveScan } from '../scanner/scan-manager'
 
@@ -13,7 +14,11 @@ export function getCurrentScan(): ActiveScan | null {
   return current
 }
 
-export function registerScanIpc(getWindow: () => BrowserWindow | null, workerPath: string): void {
+export function registerScanIpc(
+  getWindow: () => BrowserWindow | null,
+  workerPath: string,
+  mftWorkerPath: string
+): void {
   const send = (channel: string, payload: unknown): void => {
     const win = getWindow()
     if (win && !win.isDestroyed()) win.webContents.send(channel, payload)
@@ -22,6 +27,7 @@ export function registerScanIpc(getWindow: () => BrowserWindow | null, workerPat
   const manager = new ScanManager({
     createExecutor: () => new WorkerExecutor(workerPath),
     concurrency: chooseConcurrency(cpus().length, process.platform, process.env),
+    fast: createMftRunner(mftWorkerPath),
     onProgress: (progress) => send(IPC.scanProgress, progress)
   })
 

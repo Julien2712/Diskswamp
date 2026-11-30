@@ -1,6 +1,8 @@
 import { join } from 'node:path'
-import type { ScanProgress, ScanSummary, SkippedEntry } from '@shared/scan'
+import type { FastUnavailableReason, ScanMode, ScanProgress, ScanSummary, SkippedEntry } from '@shared/scan'
 import type { DirJob, Executor } from './executor'
+import { columnsToDirResults } from './mft/mft-scan'
+import type { FastRun, FastScanner } from './mft/mft-runner'
 import { TreeStore } from './tree-store'
 import type { DirResult, ScanOptions } from './types'
 
@@ -18,6 +20,8 @@ export interface ScanManagerOptions {
   createExecutor: () => Executor
   concurrency: number
   scanOptions?: Partial<ScanOptions>
+  /** Optional faster scan tried first (NTFS MFT); the directory walk is the automatic fallback. */
+  fast?: FastScanner
   /** Throttled to at most one call every ~100 ms, plus one at the end. */
   onProgress?: (progress: ScanProgress) => void
 }
@@ -30,7 +34,7 @@ export interface ActiveScan {
   cancel: () => void
 }
 
-/** Breadth-first parallel directory scan over a pool of executors. */
+/** Scans a root with the fast path when possible, otherwise a parallel breadth-first directory walk. */
 export class ScanManager {
   private nextScanId = 1
 
@@ -42,6 +46,8 @@ export class ScanManager {
     const options: ScanOptions = { ...DEFAULT_OPTIONS, ...this.opts.scanOptions }
     const startedAt = Date.now()
     const executors: Executor[] = []
+    // Each executor handles a single batch at a time: busy ones are out of `idle`.
+    const idle: Executor[] = []
     const queue: DirJob[] = [{ id: store.rootId, path: rootPath }]
     const skippedSample: SkippedEntry[] = []
 
@@ -53,8 +59,12 @@ export class ScanManager {
     let skipped = 0
     let currentPath = rootPath
     let lastProgress = 0
-    let finish: () => void = () => undefined
+    let mode: ScanMode = 'classic'
+    let fastUnavailable: FastUnavailableReason | undefined
+    let fastMessage: string | undefined
+    let fastRun: FastRun | null = null
     let fatal: string | undefined
+    let finish: () => void = () => undefined
 
     const emitProgress = (force = false): void => {
       const now = Date.now()
@@ -92,9 +102,6 @@ export class ScanManager {
         }
       }
     }
-
-    // Each executor handles a single batch at a time: busy ones are out of `idle`.
-    const idle: Executor[] = []
 
     const runBatch = async (executor: Executor, jobs: DirJob[]): Promise<void> => {
       try {
@@ -142,6 +149,7 @@ export class ScanManager {
           const node = store.getNode(store.rootId)
           resolve({
             scanId,
+            mode,
             rootPath,
             rootNodeId: store.rootId,
             status: fatal ? 'error' : cancelled ? 'cancelled' : 'done',
@@ -151,25 +159,63 @@ export class ScanManager {
             skipped,
             skippedSample,
             elapsedMs: Date.now() - startedAt,
+            ...(fastUnavailable ? { fastUnavailable } : {}),
+            ...(fastMessage ? { fastMessage } : {}),
             ...(fatal ? { errorMessage: fatal } : {})
           })
         })
       }
     })
 
-    try {
-      const count = Math.max(1, this.opts.concurrency)
-      for (let i = 0; i < count; i++) {
-        const executor = this.opts.createExecutor()
-        executors.push(executor)
-        idle.push(executor)
+    const startClassic = (): void => {
+      try {
+        const count = Math.max(1, this.opts.concurrency)
+        for (let i = 0; i < count; i++) {
+          const executor = this.opts.createExecutor()
+          executors.push(executor)
+          idle.push(executor)
+        }
+      } catch (error) {
+        fatal = error instanceof Error ? error.message : String(error)
+        queue.length = 0
       }
-    } catch (error) {
-      fatal = error instanceof Error ? error.message : String(error)
-      queue.length = 0
+      pump()
     }
-    // Defer so callers can attach handlers before the first progress event.
-    queueMicrotask(pump)
+
+    const begin = async (): Promise<void> => {
+      if (cancelled) return // cancelled before the deferred start: launch nothing
+      const fast = this.opts.fast
+      if (fast?.supports(rootPath)) {
+        currentPath = '$MFT'
+        fastRun = fast.run(rootPath, options, (p) => {
+          filesScanned = p.files
+          bytesScanned = p.bytes
+          emitProgress()
+        })
+        const outcome = await fastRun.promise
+        fastRun = null
+        if (cancelled) return
+        if (outcome.ok) {
+          const results = columnsToDirResults(outcome.columns)
+          for (const result of results) store.applyResult(result)
+          mode = 'mft'
+          dirsScanned = results.length
+          filesScanned = outcome.files
+          bytesScanned = outcome.bytes
+          finish()
+          return
+        }
+        fastUnavailable = outcome.reason
+        fastMessage = outcome.message
+        filesScanned = 0
+        bytesScanned = 0
+        currentPath = rootPath
+      }
+      startClassic()
+    }
+
+    // Deferred so callers can attach handlers before the first progress event.
+    queueMicrotask(() => void begin())
 
     return {
       scanId,
@@ -179,6 +225,7 @@ export class ScanManager {
         if (cancelled) return
         cancelled = true
         queue.length = 0
+        fastRun?.cancel()
         finish()
       }
     }
