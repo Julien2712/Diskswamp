@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, NavLink, Route, Routes } from 'react-router-dom'
 import { Home } from '../pages/Home'
 import { Explorer } from '../pages/Explorer'
+import { Insights } from '../pages/Insights'
 import { Scan } from '../pages/Scan'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 
@@ -17,7 +18,8 @@ export function App() {
           <nav className="flex gap-4 text-sm">
             {[
               { to: '/', label: t('nav.drives'), end: true, id: 'nav-drives' },
-              { to: '/explorer', label: t('nav.explorer'), end: false, id: 'nav-explorer' }
+              { to: '/explorer', label: t('nav.explorer'), end: false, id: 'nav-explorer' },
+              { to: '/insights', label: t('nav.insights'), end: false, id: 'nav-insights' }
             ].map((item) => (
               <NavLink
                 key={item.to}
@@ -40,6 +42,7 @@ export function App() {
           <Route path="/" element={<Home />} />
           <Route path="/scan" element={<Scan />} />
           <Route path="/explorer" element={<Explorer />} />
+          <Route path="/insights" element={<Insights />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
