@@ -24,3 +24,4 @@ export const BoxIcon = () => (<Icon size={18}><path d="M21 8l-9-5-9 5 9 5z" /><p
 export const CodeIcon = () => (<Icon size={18}><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" /></Icon>)
 export const DownloadIcon = () => (<Icon size={18}><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></Icon>)
 export const BroomIcon = () => (<Icon size={18}><path d="M19 3l-6 6M10.5 8.5l5 5-3 3a5 5 0 0 1-7 0l-1-1a5 5 0 0 1 0-7z" /><path d="M5 14l3 3" /></Icon>)
+export const GridIcon = () => (<Icon><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></Icon>)

@@ -8,7 +8,8 @@
     "explorer": "Explorateur",
     "insights": "Analyses",
     "settings": "Paramètres",
-    "lastScan": "Dernier scan"
+    "lastScan": "Dernier scan",
+    "categories": "Catégories"
   },
   "home": {
     "title": "Vos disques",
@@ -267,6 +268,37 @@
         "name": "Corbeille",
         "desc": "Éléments déjà supprimés ; la vider libère l'espace."
       }
+    }
+  },
+  "categories": {
+    "title": "Espace par catégorie",
+    "subtitle": "Tout ce que ce scan a trouvé ({{size}}), classé par type.",
+    "more": "Seuls les plus gros éléments sont listés.",
+    "names": {
+      "games": "Jeux",
+      "apps": "Applications",
+      "office": "Bureautique & documents",
+      "pictures": "Images",
+      "videos": "Vidéos",
+      "music": "Musique",
+      "dev": "Développement",
+      "archives": "Archives & images disque",
+      "caches": "Caches & temporaires",
+      "system": "Système",
+      "other": "Autres"
+    },
+    "hints": {
+      "games": "Steam, Epic, Riot et autres bibliothèques de jeux.",
+      "apps": "Programmes installés et installateurs.",
+      "office": "Suites bureautiques, PDF, textes et tableurs.",
+      "pictures": "Photos et images.",
+      "videos": "Films, clips et enregistrements.",
+      "music": "Morceaux et fichiers audio.",
+      "dev": "node_modules, outils de développement, dépôts.",
+      "archives": "ZIP, ISO, machines virtuelles.",
+      "caches": "Régénérés par vos applications.",
+      "system": "Windows, pilotes, fichier d'échange, hibernation.",
+      "other": "Fichiers non classés."
     }
   }
 }

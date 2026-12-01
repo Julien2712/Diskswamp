@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { DriveIcon, FolderIcon, SparklesIcon } from '../components/Icons'
+import { DriveIcon, FolderIcon, GridIcon, SparklesIcon } from '../components/Icons'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { useScan } from '../hooks/ScanContext'
 import { Explorer } from '../pages/Explorer'
 import { Home } from '../pages/Home'
+import { Categories } from '../pages/Categories'
 import { Insights } from '../pages/Insights'
 import { Scan } from '../pages/Scan'
 
@@ -16,6 +17,7 @@ export function App() {
   const items = [
     { to: '/', label: t('nav.drives'), end: true, id: 'nav-drives', icon: <DriveIcon /> },
     { to: '/explorer', label: t('nav.explorer'), end: false, id: 'nav-explorer', icon: <FolderIcon /> },
+    { to: '/categories', label: t('nav.categories'), end: false, id: 'nav-categories', icon: <GridIcon /> },
     { to: '/insights', label: t('nav.insights'), end: false, id: 'nav-insights', icon: <SparklesIcon /> }
   ]
   return (
@@ -61,6 +63,7 @@ export function App() {
             <Route path="/" element={<Home />} />
             <Route path="/scan" element={<Scan />} />
             <Route path="/explorer" element={<Explorer />} />
+            <Route path="/categories" element={<Categories />} />
             <Route path="/insights" element={<Insights />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

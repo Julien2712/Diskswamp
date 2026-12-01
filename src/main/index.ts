@@ -6,6 +6,7 @@ import { registerScanIpc } from './ipc/scan'
 import scanWorkerPath from './scanner/scan-worker?modulePath'
 import mftWorkerPath from './scanner/mft/mft-worker?modulePath'
 import { registerElevateIpc } from './ipc/elevate'
+import { registerCategoriesIpc } from './ipc/categories'
 import { registerInsightsIpc } from './ipc/insights'
 import { registerItemsIpc } from './ipc/items'
 
@@ -67,6 +68,7 @@ function registerIpc(): void {
   registerElevateIpc()
   registerItemsIpc()
   registerInsightsIpc()
+  registerCategoriesIpc()
 }
 
 void app.whenReady().then(() => {
