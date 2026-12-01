@@ -1,11 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { launchApp } from './launch'
 
-test('app starts, renders the home page and switches language', async () => {
+test('app starts, lists drives and switches language', async () => {
   const launched = await launchApp()
-  const app = launched.app
   try {
-    const page = await app.firstWindow()
+    const page = await launched.app.firstWindow()
     await expect(page.getByTestId('app-title')).toHaveText('DiskSweep')
     await expect(page.getByTestId('app-version')).toBeVisible()
     await expect(page.getByTestId('drive-card').first()).toBeVisible()

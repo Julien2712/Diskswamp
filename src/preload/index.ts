@@ -23,7 +23,8 @@ const api: DiskSweepApi = {
   deleteItems: (request) => ipcRenderer.invoke(IPC.itemsDelete, request),
   revealItem: (request) => ipcRenderer.invoke(IPC.itemReveal, request),
   copyText: (text) => ipcRenderer.invoke(IPC.copyText, text),
-  pickFolder: () => ipcRenderer.invoke(IPC.pickFolder)
+  pickFolder: () => ipcRenderer.invoke(IPC.pickFolder),
+  getInsights: (request) => ipcRenderer.invoke(IPC.insightsGet, request)
 }
 
 contextBridge.exposeInMainWorld('api', api)

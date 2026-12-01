@@ -75,7 +75,8 @@
     "others": "Autres éléments",
     "treemapLabel": "Treemap : chaque rectangle est un dossier ou un fichier, proportionnel à l'espace utilisé. Cliquez sur un dossier pour zoomer.",
     "smallFiles_one": "{{count}} petit fichier",
-    "smallFiles_other": "{{count}} petits fichiers"
+    "smallFiles_other": "{{count}} petits fichiers",
+    "waiting": "Lecture du disque, les résultats s'affichent dès qu'ils sont prêts… ({{count}} fichiers pour l'instant)"
   },
   "delete": {
     "trashTitle": "Mettre à la corbeille ?",

@@ -3,8 +3,11 @@ import { useTranslation } from 'react-i18next'
 import type { TreeEntry } from '@shared/scan'
 import { formatBytes } from '../lib/format'
 
+/** Anything the user can delete: a tree entry or an insight item. */
+export type DeleteTarget = Pick<TreeEntry, 'name' | 'path' | 'size' | 'items' | 'kind'> & { nodeId?: number | null }
+
 interface ConfirmDeleteDialogProps {
-  entry: TreeEntry
+  entry: DeleteTarget
   permanent: boolean
   busy: boolean
   onConfirm: () => void

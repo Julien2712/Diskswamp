@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { PathSegment, StartScanResult, TreeEntry } from '@shared/scan'
 import { Breadcrumb } from '../components/Breadcrumb'
-import { ConfirmDeleteDialog } from '../components/ConfirmDeleteDialog'
 import { ContextMenu, type MenuItem } from '../components/ContextMenu'
 import { TreeView } from '../components/TreeView'
 import { Treemap } from '../components/Treemap'
 import { useChildren } from '../hooks/useChildren'
 import { useScan } from '../hooks/ScanContext'
+import { useDeleteFlow } from '../hooks/useDeleteFlow'
 import { useToast } from '../hooks/ToastContext'
 import { useTree } from '../hooks/useTree'
 import { formatBytes } from '../lib/format'
@@ -43,15 +43,13 @@ export function Explorer() {
 
 function ExplorerContent({ scan }: { scan: StartScanResult }) {
   const { t, i18n } = useTranslation()
-  const { summary, running, revision, bumpRevision } = useScan()
+  const { summary, running, revision, progress } = useScan()
   const toast = useToast()
   const tree = useTree(scan.scanId, scan.rootNodeId, running, revision)
   const [view, setViewState] = useState<View>(loadView)
   const [focus, setFocus] = useState<PathSegment[]>([{ nodeId: scan.rootNodeId, name: scan.rootPath }])
   const [selected, setSelected] = useState<TreeEntry | null>(null)
   const [menu, setMenu] = useState<{ entry: TreeEntry; x: number; y: number } | null>(null)
-  const [pending, setPending] = useState<{ entry: TreeEntry; permanent: boolean } | null>(null)
-  const [busy, setBusy] = useState(false)
   const selectedDir = selected?.kind === 'dir' ? selected.nodeId : null
 
   const focusId = focus[focus.length - 1]?.nodeId ?? scan.rootNodeId
@@ -96,40 +94,13 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
     if (focus.length > 1) applyFocus(focus.slice(0, -1))
   }
 
-  const requestDelete = (entry: TreeEntry, permanent: boolean): void => {
-    if (entry.kind === 'small') return
-    if (running) {
-      toast.show('info', t('delete.waitScan'))
-      return
-    }
-    setPending({ entry, permanent })
-  }
-
-  const confirmDelete = async (): Promise<void> => {
-    if (!pending) return
-    const { entry, permanent } = pending
-    setBusy(true)
-    try {
-      const [result] = await window.api.deleteItems({ scanId: scan.scanId, paths: [entry.path], permanent })
-      if (result?.ok) {
-        const size = formatBytes(result.freedBytes, i18n.language)
-        toast.show('success', t(permanent ? 'delete.successPermanent' : 'delete.successTrash', { name: entry.name, size }))
-        setSelected(null)
-        // A zoomed-in folder that no longer exists: go back to its parent.
-        const lost = focus.findIndex((s) => s.nodeId === entry.nodeId)
-        if (lost > 0) setFocus(focus.slice(0, lost))
-      } else {
-        const code = result?.error?.code ?? 'FAILED'
-        toast.show('error', t(`delete.errors.${code}`, { name: entry.name, message: result?.error?.message ?? '' }))
-      }
-    } catch {
-      toast.show('error', t('delete.errors.FAILED', { name: entry.name, message: '' }))
-    } finally {
-      setBusy(false)
-      setPending(null)
-      bumpRevision()
-    }
-  }
+  const deleteFlow = useDeleteFlow(scan.scanId, (target) => {
+    setSelected(null)
+    // A zoomed-in folder that no longer exists: go back to its parent.
+    const lost = focus.findIndex((segment) => segment.nodeId === target.nodeId)
+    if (lost > 0) setFocus(focus.slice(0, lost))
+  })
+  const requestDelete = (entry: TreeEntry, permanent: boolean): void => deleteFlow.request(entry, permanent)
 
   const menuItems = (entry: TreeEntry): MenuItem[] => [
     ...(entry.kind === 'dir' && entry.hasChildren && view === 'treemap'
@@ -150,7 +121,7 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
   }
 
   const total = tree.children.get(scan.rootNodeId)?.nodeSize ?? 0
-  const empty = !running && rows.length === 0
+  const empty = rows.length === 0
 
   return (
     <section className="mx-auto flex h-full w-full max-w-6xl flex-col gap-3" data-testid="explorer-page">
@@ -217,7 +188,13 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
       )}
 
       {empty ? (
-        <p className="text-slate-500">{t('explorer.empty')}</p>
+        running ? (
+          <p className="text-slate-500" data-testid="explorer-waiting">
+            {t('explorer.waiting', { count: progress?.filesScanned ?? 0 })}
+          </p>
+        ) : (
+          <p className="text-slate-500">{t('explorer.empty')}</p>
+        )
       ) : view === 'list' ? (
         <TreeView
           rows={rows}
@@ -233,15 +210,7 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
       )}
 
       {menu && <ContextMenu x={menu.x} y={menu.y} items={menuItems(menu.entry)} onClose={() => setMenu(null)} />}
-      {pending && (
-        <ConfirmDeleteDialog
-          entry={pending.entry}
-          permanent={pending.permanent}
-          busy={busy}
-          onConfirm={() => void confirmDelete()}
-          onCancel={() => setPending(null)}
-        />
-      )}
+      {deleteFlow.dialog}
     </section>
   )
 }

@@ -2,6 +2,7 @@ import type {
   ChildrenRequest, ChildrenResult, DeleteRequest, DeleteResult, NodePathRequest, PathRequest, PathSegment,
   ScanProgress, ScanSummary, StartScanResult
 } from './scan'
+import type { InsightsRequest, InsightsResult } from './insights'
 import type { DriveInfo } from './types'
 
 /** IPC channel names shared by main, preload and renderer. */
@@ -18,7 +19,8 @@ export const IPC = {
   itemsDelete: 'items:delete',
   itemReveal: 'items:reveal',
   copyText: 'clipboard:write',
-  pickFolder: 'dialog:pick-folder'
+  pickFolder: 'dialog:pick-folder',
+  insightsGet: 'insights:get'
 } as const
 
 export interface AppInfo {
@@ -45,6 +47,8 @@ export interface DiskSweepApi {
   /** Shows an item in the system file manager. */
   revealItem(request: PathRequest): Promise<boolean>
   copyText(text: string): Promise<void>
+  /** Biggest files, caches, developer folders and old downloads found by the current scan. */
+  getInsights(request: InsightsRequest): Promise<InsightsResult>
   /** Native folder picker; null when cancelled. */
   pickFolder(): Promise<string | null>
   /** Windows only: restarts the app with administrator rights. Resolves false if refused/unavailable. */

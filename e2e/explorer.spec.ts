@@ -1,52 +1,47 @@
 import { expect, test } from '@playwright/test'
-import { launchApp } from './launch'
+import { launchApp, makeFixture, removeFixture, scanFolder } from './launch'
 
-test('explorer shows folders sorted by size, expands them and supports the keyboard', async () => {
+test('explorer lists folders sorted by size, expands them and supports the keyboard', async () => {
+  const root = makeFixture()
   const launched = await launchApp()
-  const app = launched.app
   try {
-    const page = await app.firstWindow()
-    await page.getByTestId('scan-button').first().click()
+    const page = await launched.app.firstWindow()
+    await scanFolder(launched.app, page, root)
     await page.getByTestId('open-explorer').click()
     await expect(page.getByTestId('explorer-page')).toBeVisible()
 
-    // Rows appear while the scan is still running (progressive display).
     const rows = page.getByTestId('tree-row')
-    await expect(rows.first()).toBeVisible({ timeout: 20_000 })
+    await expect(rows.first()).toBeVisible()
+    // Largest first: big (6 MB), medium (3 MB), small (1.5 MB), then the 5-byte loose file bucket.
+    const names = await rows.evaluateAll((els) => els.map((el) => el.querySelector('span:nth-child(2)')?.textContent ?? ''))
+    expect(names.slice(0, 3)).toEqual(['big', 'medium', 'small'])
+    await expect(page.getByTestId('explorer-total')).toContainText('10.5')
 
-    // Sorted by size, largest first: parse the displayed sizes' order through the percent column.
-    const percents = await rows.evaluateAll((els) =>
-      els.map((el) => Number.parseFloat((el.querySelectorAll('span')[5]?.textContent ?? '0').replace(',', '.')))
-    )
-    for (let i = 1; i < percents.length; i++) expect(percents[i] ?? 0).toBeLessThanOrEqual((percents[i - 1] ?? 0) + 0.2)
+    // Expand `big` with the mouse: its children appear right below, still sorted.
+    await rows.filter({ hasText: 'big' }).first().click()
+    await expect(rows.filter({ hasText: 'a.bin' })).toBeVisible()
+    await expect(rows.filter({ hasText: 'inner' })).toBeVisible()
 
-    // Expand the first expandable folder by keyboard.
+    // Keyboard: collapse with ArrowLeft, expand again with ArrowRight.
     const tree = page.getByTestId('tree')
     await tree.focus()
-    const before = await rows.count()
-    const expandable = page.locator('[role=treeitem][aria-expanded=false]').first()
-    if (await expandable.count()) {
-      await expandable.click()
-      await expect.poll(async () => rows.count()).toBeGreaterThan(before)
-      await tree.press('ArrowLeft')
-    }
-
-    const cancel = page.getByRole('button', { name: /cancel|annuler/i })
-    await page.getByTestId('nav-drives').click()
-    await page.goto(page.url().split('#')[0] + '#/scan')
-    if (await cancel.isVisible()) await cancel.click()
+    await tree.press('Home')
+    await tree.press('ArrowLeft')
+    await expect(rows.filter({ hasText: 'a.bin' })).toHaveCount(0)
+    await tree.press('ArrowRight')
+    await expect(rows.filter({ hasText: 'a.bin' })).toBeVisible()
   } finally {
     await launched.close()
+    removeFixture(root)
   }
 })
 
 test('treemap shows tooltips and zooms into a folder with a breadcrumb', async () => {
+  const root = makeFixture()
   const launched = await launchApp()
-  const app = launched.app
   try {
-    const page = await app.firstWindow()
-    await page.getByTestId('scan-button').first().click()
-    await expect(page.getByTestId('scan-files')).not.toHaveText('0', { timeout: 20_000 })
+    const page = await launched.app.firstWindow()
+    await scanFolder(launched.app, page, root)
     await page.getByTestId('open-explorer').click()
     await page.getByTestId('view-treemap').click()
 
@@ -54,23 +49,22 @@ test('treemap shows tooltips and zooms into a folder with a breadcrumb', async (
     await expect(map.locator('canvas')).toBeVisible()
     const box = await map.boundingBox()
     expect(box).not.toBeNull()
-    // The largest folder is laid out first, in the top-left corner.
+    // The largest folder (`big`) is laid out first, in the top-left corner.
     const x = (box?.x ?? 0) + 40
     const y = (box?.y ?? 0) + 40
     await page.mouse.move(x, y)
-    await expect(page.getByTestId('treemap-tooltip')).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByTestId('treemap-tooltip')).toContainText('big')
 
     await page.mouse.click(x, y)
-    await expect(page.getByTestId('breadcrumb').locator('span').first()).toBeVisible()
-    const up = page.getByTestId('treemap-up')
-    if (await up.isEnabled()) {
-      await up.click()
-      await expect(up).toBeDisabled()
-    }
-    const cancel = page.getByRole('button', { name: /cancel|annuler/i })
-    await page.goto(page.url().split('#')[0] + '#/scan')
-    if (await cancel.isVisible()) await cancel.click()
+    const crumbs = page.getByTestId('breadcrumb')
+    await expect(crumbs).toContainText('big')
+    await expect(page.getByTestId('treemap-up')).toBeEnabled()
+
+    await page.getByTestId('treemap-up').click()
+    await expect(page.getByTestId('treemap-up')).toBeDisabled()
+    await expect(crumbs).not.toContainText('big')
   } finally {
     await launched.close()
+    removeFixture(root)
   }
 })

@@ -18,6 +18,8 @@ export interface DirNode {
   smallCount: number
   error: string | null
   scanned: boolean
+  /** True once the folder (or an ancestor) was deleted; the node stays in `nodes` so ids remain stable. */
+  removed: boolean
 }
 
 export interface TopFile {
@@ -119,7 +121,8 @@ export class TreeStore {
       smallBytes: 0,
       smallCount: 0,
       error: null,
-      scanned: false
+      scanned: false,
+      removed: false
     })
   }
 
@@ -160,7 +163,8 @@ export class TreeStore {
         smallBytes: 0,
         smallCount: 0,
         error: null,
-        scanned: false
+        scanned: false,
+        removed: false
       }
       this.nodes.push(child)
       node.childIds.push(child.id)
@@ -287,6 +291,13 @@ export class TreeStore {
     const freed = { bytes: node.size, files: node.files }
     this.top.remove((f) => this.isWithin(f.nodeId, nodeId))
     parent.childIds = parent.childIds.filter((id) => id !== nodeId)
+    const stack = [nodeId]
+    while (stack.length > 0) {
+      const current = this.nodes[stack.pop() as number]
+      if (!current) continue
+      current.removed = true
+      stack.push(...current.childIds)
+    }
     this.propagate(parent, -freed.bytes, -freed.files)
     return freed
   }

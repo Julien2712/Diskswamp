@@ -75,7 +75,8 @@
     "others": "Other items",
     "treemapLabel": "Treemap: each rectangle is a folder or file, sized by disk usage. Click a folder to zoom in.",
     "smallFiles_one": "{{count}} small file",
-    "smallFiles_other": "{{count}} small files"
+    "smallFiles_other": "{{count}} small files",
+    "waiting": "Reading the disk, results appear as soon as they are ready… ({{count}} files so far)"
   },
   "delete": {
     "trashTitle": "Move to the trash?",
