@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "test:e2e": "npm run build && playwright test",
     "dist": "npm run build && electron-builder",
-    "logo": "node scripts/sync-logo.mjs"
+    "logo": "node scripts/sync-logo.mjs",
+    "dev:admin": "node scripts/dev-admin.mjs"
   },
   "dependencies": {
     "i18next": "^27.2.10",

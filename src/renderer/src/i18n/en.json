@@ -61,7 +61,7 @@
       "title": "Faster scan available",
       "body": "Run DiskSweep as administrator to read the NTFS table directly: a scan of a whole drive then takes a few seconds. Nothing is sent anywhere, the volume is only read.",
       "button": "Restart as administrator",
-      "refused": "The request was cancelled or is not available."
+      "refused": "Could not restart as administrator. In development (npm run dev) use `npm run dev:admin`; the installed app asks for administrator rights at launch."
     },
     "fastError": "Fast mode failed, the standard scan was used instead ({{message}}).",
     "openExplorer": "Open explorer",

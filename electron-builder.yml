@@ -9,6 +9,8 @@ files:
   - package.json
 win:
   target: nsis
+  # Starts elevated (UAC prompt at launch) so the fast MFT scan is always available.
+  requestedExecutionLevel: requireAdministrator
   icon: build/icon.png
 mac:
   target: dmg

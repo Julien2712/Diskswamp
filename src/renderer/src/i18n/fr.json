@@ -61,7 +61,7 @@
       "title": "Analyse plus rapide disponible",
       "body": "Lancez DiskSweep en administrateur pour lire directement la table NTFS : l'analyse d'un disque entier prend alors quelques secondes. Rien n'est envoyé nulle part, le volume est seulement lu.",
       "button": "Redémarrer en administrateur",
-      "refused": "La demande a été annulée ou n'est pas disponible."
+      "refused": "Impossible de relancer en administrateur. En développement (npm run dev), utilise `npm run dev:admin` ; l'app installée demande les droits administrateur dès le lancement."
     },
     "fastError": "Le mode rapide a échoué, l'analyse standard a été utilisée ({{message}}).",
     "openExplorer": "Ouvrir l'explorateur",

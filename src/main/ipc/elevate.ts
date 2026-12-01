@@ -14,7 +14,8 @@ export function quoteArgs(args: string[]): string {
 /** Windows only: relaunches the app through the UAC prompt, then quits this instance. */
 export function registerElevateIpc(): void {
   ipcMain.handle(IPC.relaunchAsAdmin, (): Promise<boolean> => {
-    if (process.platform !== 'win32') return Promise.resolve(false)
+    // In `npm run dev` the renderer is served by the dev server owned by this process: quitting would blank the new window.
+    if (process.platform !== 'win32' || !app.isPackaged) return Promise.resolve(false)
     return new Promise((resolve) => {
       execFile(
         'powershell.exe',
