@@ -22,7 +22,7 @@ export function App() {
   ]
   return (
     <div className="flex h-screen">
-      <aside className="flex w-60 shrink-0 flex-col gap-6 border-r border-line bg-panel px-4 py-5">
+      <aside className="flex w-16 shrink-0 flex-col gap-6 border-r border-line bg-panel px-2.5 py-5 md:w-60 md:px-4">
         <nav className="flex flex-col gap-1" aria-label="main">
           {items.map((item) => (
             <NavLink
@@ -30,20 +30,22 @@ export function App() {
               to={item.to}
               end={item.end}
               data-testid={item.id}
+              title={item.label}
+              aria-label={item.label}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                `flex items-center justify-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition md:justify-start ${
                   isActive ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-panel2 hover:text-fg'
                 }`
               }
             >
               {item.icon}
-              <span className="flex-1">{item.label}</span>
+              <span className="hidden flex-1 md:inline">{item.label}</span>
               {running && item.to === '/explorer' && <span className="size-2 animate-pulse rounded-full bg-accent" aria-hidden="true" />}
             </NavLink>
           ))}
         </nav>
         {scan && (
-          <NavLink to={running ? '/scan' : '/explorer'} className="rounded-xl border border-line bg-panel2 p-3 text-xs transition hover:border-accent" data-testid="scan-card">
+          <NavLink to={running ? '/scan' : '/explorer'} className="hidden rounded-xl border border-line bg-panel2 p-3 text-xs transition hover:border-accent md:block" data-testid="scan-card">
             <p className="flex items-center gap-2 font-medium">
               {running && <span className="size-2 animate-pulse rounded-full bg-accent" aria-hidden="true" />}
               {running ? t('scan.running') : t('nav.lastScan')}
@@ -57,7 +59,7 @@ export function App() {
           <LanguageSwitcher />
         </div>
       </aside>
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto p-8">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto p-4 sm:p-6 lg:p-8">
         <div key={location.pathname} className="page-enter flex min-h-0 flex-1 flex-col">
           <Routes>
             <Route path="/" element={<Home />} />

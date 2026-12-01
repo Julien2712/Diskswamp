@@ -13,7 +13,7 @@ export function ThemeToggle() {
   const { t } = useTranslation()
   const [pref, setPref] = useState<ThemePreference>(loadThemePreference)
   return (
-    <div className="segmented" role="group" aria-label={t('settings.theme')} data-testid="theme-toggle">
+    <div className="segmented max-md:flex-col" role="group" aria-label={t('settings.theme')} data-testid="theme-toggle">
       {OPTIONS.map(({ id, icon: Glyph }) => (
         <button
           key={id}

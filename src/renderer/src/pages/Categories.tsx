@@ -5,6 +5,7 @@ import type { CategoriesResult, CategoryId } from '@shared/categories'
 import type { StartScanResult } from '@shared/scan'
 import { useScan } from '../hooks/ScanContext'
 import { useDeleteFlow } from '../hooks/useDeleteFlow'
+import { FileIcon, FolderIcon, TrashIcon } from '../components/Icons'
 import { formatBytes } from '../lib/format'
 
 /** One colour per category, used by the left list, the stacked bar and the item rows. */
@@ -63,35 +64,52 @@ function CategoriesContent({ scan }: { scan: StartScanResult }) {
   const total = Math.max(1, data.totalSize)
 
   return (
-    <section className="mx-auto flex w-full max-w-6xl flex-col gap-5" data-testid="categories-page">
-      <div>
-        <h2 className="text-3xl font-semibold tracking-tight">{t('categories.title')}</h2>
-        <p className="text-sm text-muted">{t('categories.subtitle', { size: formatBytes(data.totalSize, locale) })}</p>
+    <section className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col gap-4" data-testid="categories-page">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
+        <div>
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('categories.title')}</h2>
+          <p className="text-sm text-muted">{t('categories.subtitle', { size: formatBytes(data.totalSize, locale) })}</p>
+        </div>
       </div>
 
-      <div className="flex h-3 overflow-hidden rounded-full bg-panel2" aria-hidden="true">
+      <div className="flex h-3 shrink-0 gap-0.5 overflow-hidden rounded-full bg-panel2" role="group" aria-label={t('categories.title')}>
         {data.categories.map((c) => (
-          <div key={c.id} style={{ width: `${(c.size / total) * 100}%`, background: CATEGORY_COLORS[c.id] }} title={t(`categories.names.${c.id}`)} />
+          <button
+            key={c.id}
+            type="button"
+            tabIndex={-1}
+            onClick={() => setSelectedId(c.id)}
+            style={{ width: `${Math.max(0.6, (c.size / total) * 100)}%`, background: CATEGORY_COLORS[c.id] }}
+            className={`h-full transition-opacity hover:opacity-100 ${c.id === selected?.id ? 'opacity-100' : 'opacity-60'}`}
+            title={`${t(`categories.names.${c.id}`)} · ${formatBytes(c.size, locale)}`}
+            aria-label={t(`categories.names.${c.id}`)}
+          />
         ))}
       </div>
 
-      <div className="grid min-h-0 gap-5 lg:grid-cols-[18rem_1fr]">
-        <ul className="card flex flex-col gap-1 self-start p-2" data-testid="category-list">
+      <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-4 lg:grid-cols-[17rem_minmax(0,1fr)] lg:grid-rows-1">
+        {/* Category list: chips on narrow windows, a column on wide ones. */}
+        <ul
+          className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:min-h-0 lg:flex-col lg:gap-1 lg:overflow-y-auto lg:overflow-x-hidden lg:rounded-2xl lg:border lg:border-line lg:bg-panel lg:p-2 lg:pb-2 lg:shadow-card"
+          data-testid="category-list"
+        >
           {data.categories.map((c) => {
             const active = c.id === selected?.id
             return (
-              <li key={c.id}>
+              <li key={c.id} className="shrink-0 lg:shrink">
                 <button
                   type="button"
                   onClick={() => setSelectedId(c.id)}
                   aria-pressed={active}
                   data-testid={`category-${c.id}`}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${active ? 'bg-accent-soft' : 'hover:bg-panel2'}`}
+                  className={`flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition lg:border-transparent lg:py-2.5 ${
+                    active ? 'border-accent bg-accent-soft' : 'border-line bg-panel hover:bg-panel2 lg:bg-transparent'
+                  }`}
                 >
                   <span className="size-3 shrink-0 rounded-full" style={{ background: CATEGORY_COLORS[c.id] }} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{t(`categories.names.${c.id}`)}</span>
-                    <span className="block text-xs text-muted">{Math.round((c.size / total) * 100)} %</span>
+                    <span className="hidden text-xs text-muted lg:block">{Math.round((c.size / total) * 100)} %</span>
                   </span>
                   <span className="text-sm font-semibold tabular-nums">{formatBytes(c.size, locale)}</span>
                 </button>
@@ -101,41 +119,62 @@ function CategoriesContent({ scan }: { scan: StartScanResult }) {
         </ul>
 
         {selected && (
-          <div className="card p-5" data-testid="category-detail">
-            <div className="mb-3 flex items-baseline justify-between gap-3">
-              <div>
+          <div className="card flex min-h-0 min-w-0 flex-col overflow-hidden" data-testid="category-detail">
+            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-line p-4 sm:p-5">
+              <div className="min-w-0">
                 <h3 className="flex items-center gap-2 text-lg font-semibold">
-                  <span className="size-3 rounded-full" style={{ background: CATEGORY_COLORS[selected.id] }} />
-                  {t(`categories.names.${selected.id}`)}
+                  <span className="size-3 shrink-0 rounded-full" style={{ background: CATEGORY_COLORS[selected.id] }} />
+                  <span className="truncate">{t(`categories.names.${selected.id}`)}</span>
                 </h3>
                 <p className="text-xs text-muted">{t(`categories.hints.${selected.id}`)}</p>
               </div>
-              <span className="text-xl font-semibold tabular-nums">{formatBytes(selected.size, locale)}</span>
+              <div className="text-right">
+                <p className="text-xl font-semibold tabular-nums">{formatBytes(selected.size, locale)}</p>
+                <p className="text-xs text-muted">{Math.round((selected.size / total) * 100)} %</p>
+              </div>
             </div>
-            <ul className="divide-y divide-line">
-              {selected.items.map((item) => (
-                <li key={item.path} className="flex items-center gap-3 py-2 text-sm" data-testid="category-item">
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-medium" title={item.path}>{item.name}</div>
-                    <div className="truncate text-xs text-muted" title={item.path}>{item.path}</div>
-                  </div>
-                  <span className="w-20 shrink-0 text-right tabular-nums">{formatBytes(item.size, locale)}</span>
-                  <button type="button" className="btn btn-sm" onClick={() => void window.api.revealItem({ scanId: scan.scanId, path: item.path })}>
-                    {t('menu.reveal')}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-ghost-danger"
-                    onClick={() => flow.request({ name: item.name, path: item.path, size: item.size, items: item.items, kind: item.kind }, false)}
-                  >
-                    {t('menu.trash')}
-                  </button>
-                </li>
-              ))}
+
+            <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto px-2 sm:px-3">
+              {selected.items.map((item) => {
+                const share = Math.min(100, (item.size / Math.max(1, selected.size)) * 100)
+                return (
+                  <li key={item.path} className="group flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm hover:bg-panel2" data-testid="category-item">
+                    <span className="shrink-0 text-muted" aria-hidden="true">{item.kind === 'dir' ? <FolderIcon /> : <FileIcon />}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-medium" title={item.path}>{item.name}</div>
+                      <div className="truncate text-xs text-muted" title={item.path}>{item.path}</div>
+                      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-panel2 group-hover:bg-line" aria-hidden="true">
+                        <div className="h-full rounded-full" style={{ width: `${share}%`, background: CATEGORY_COLORS[selected.id] }} />
+                      </div>
+                    </div>
+                    <span className="w-20 shrink-0 text-right font-medium tabular-nums">{formatBytes(item.size, locale)}</span>
+                    <div className="flex shrink-0 gap-1.5">
+                      <button
+                        type="button"
+                        className="btn btn-sm px-2"
+                        title={t('menu.reveal')}
+                        aria-label={t('menu.reveal')}
+                        onClick={() => void window.api.revealItem({ scanId: scan.scanId, path: item.path })}
+                      >
+                        <FolderIcon />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-ghost-danger px-2"
+                        title={t('menu.trash')}
+                        aria-label={t('menu.trash')}
+                        onClick={() => flow.request({ name: item.name, path: item.path, size: item.size, items: item.items, kind: item.kind }, false)}
+                      >
+                        <TrashIcon />
+                      </button>
+                    </div>
+                  </li>
+                )
+              })}
+              {selected.items.length === 0 && <li className="p-4 text-sm text-muted">{t('insights.nothing')}</li>}
             </ul>
-            {selected.items.length === 0 && <p className="text-sm text-muted">{t('insights.nothing')}</p>}
             {selected.itemCount > selected.items.length && (
-              <p className="mt-3 text-xs text-muted">{t('categories.more')}</p>
+              <p className="border-t border-line px-5 py-2 text-xs text-muted">{t('categories.more')}</p>
             )}
           </div>
         )}
