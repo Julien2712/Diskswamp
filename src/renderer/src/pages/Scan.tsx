@@ -64,6 +64,9 @@ export function Scan() {
             {t(`scan.status.${summary.status}`, { duration: formatDuration(summary.elapsedMs) })}
           </p>
         )}
+        <Link to="/explorer" className="rounded bg-sky-600 px-3 py-1.5 text-sm text-white hover:bg-sky-700" data-testid="open-explorer">
+          {t('scan.openExplorer')}
+        </Link>
         <Link to="/" className="text-sm text-sky-600 underline">{t('scan.back')}</Link>
       </div>
 

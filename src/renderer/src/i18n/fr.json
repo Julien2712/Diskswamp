@@ -52,6 +52,19 @@
       "button": "Redémarrer en administrateur",
       "refused": "La demande a été annulée ou n'est pas disponible."
     },
-    "fastError": "Le mode rapide a échoué, l'analyse standard a été utilisée ({{message}})."
+    "fastError": "Le mode rapide a échoué, l'analyse standard a été utilisée ({{message}}).",
+    "openExplorer": "Ouvrir l'explorateur"
+  },
+  "explorer": {
+    "treeLabel": "Dossiers triés par taille",
+    "loading": "Chargement…",
+    "more": "{{count}} éléments de plus non affichés",
+    "smallFiles": "{{count}} petits fichiers",
+    "items_one": "{{count}} fichier",
+    "items_other": "{{count}} fichiers",
+    "scanning": "· analyse en cours, tailles mises à jour en direct",
+    "partial": "· résultat partiel (analyse annulée)",
+    "empty": "Rien trouvé à cet emplacement.",
+    "scanDetails": "Détails de l'analyse"
   }
 }

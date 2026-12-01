@@ -52,6 +52,19 @@
       "button": "Restart as administrator",
       "refused": "The request was cancelled or is not available."
     },
-    "fastError": "Fast mode failed, the standard scan was used instead ({{message}})."
+    "fastError": "Fast mode failed, the standard scan was used instead ({{message}}).",
+    "openExplorer": "Open explorer"
+  },
+  "explorer": {
+    "treeLabel": "Folders sorted by size",
+    "loading": "Loading…",
+    "more": "{{count}} more items not shown",
+    "smallFiles": "{{count}} small files",
+    "items_one": "{{count}} file",
+    "items_other": "{{count}} files",
+    "scanning": "· scanning, sizes update live",
+    "partial": "· partial result (scan cancelled)",
+    "empty": "Nothing found in this location.",
+    "scanDetails": "Scan details"
   }
 }
