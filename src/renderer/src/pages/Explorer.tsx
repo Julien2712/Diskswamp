@@ -129,7 +129,7 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
           <h2 className="truncate text-2xl font-semibold tracking-tight" title={scan.rootPath}>{scan.rootPath}</h2>
-          <p className="text-sm text-muted" data-testid="explorer-total">
+          <p className="mt-0.5 text-sm text-muted" data-testid="explorer-total">
             {formatBytes(total, i18n.language)}
             {running && <span className="ml-2">{t('explorer.scanning')}</span>}
             {summary?.status === 'cancelled' && <span className="ml-2">{t('explorer.partial')}</span>}

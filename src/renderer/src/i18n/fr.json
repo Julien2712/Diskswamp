@@ -7,11 +7,15 @@
     "drives": "Disques",
     "explorer": "Explorateur",
     "insights": "Analyses",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "lastScan": "Dernier scan"
   },
   "home": {
     "title": "Vos disques",
-    "version": "Version {{version}} sur {{platform}}"
+    "version": "Version {{version}} sur {{platform}}",
+    "totalUsed": "Espace utilisé",
+    "totalFree": "Espace libre",
+    "totalDrives": "Disques"
   },
   "settings": {
     "language": "Langue",

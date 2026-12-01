@@ -39,7 +39,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             data-testid="toast"
             data-kind={toast.kind}
-            className={`pointer-events-auto flex items-start gap-3 rounded-lg px-4 py-3 text-sm shadow-lg ${
+            className={`pointer-events-auto flex items-start gap-3 rounded-xl px-4 py-3 text-sm shadow-pop ${
               toast.kind === 'error' ? 'bg-danger text-white' : toast.kind === 'success' ? 'bg-ok text-white' : 'bg-fg text-bg'
             }`}
           >

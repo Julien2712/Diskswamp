@@ -5,9 +5,10 @@ import { useScan } from '../hooks/ScanContext'
 import type { AppInfo } from '@shared/ipc'
 import { DriveCard } from '../components/DriveCard'
 import { useDrives } from '../hooks/useDrives'
+import { formatBytes } from '../lib/format'
 
 export function Home() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [info, setInfo] = useState<AppInfo | null>(null)
   const { drives, loading, error, refresh } = useDrives()
   const { start } = useScan()
@@ -60,6 +61,21 @@ export function Home() {
         </div>
       </div>
       <p className="-mt-3 text-muted">{t('app.tagline')}</p>
+
+      {drives.length > 0 && (
+        <div className="card flex flex-wrap items-center gap-x-10 gap-y-3 bg-gradient-to-br from-accent-soft to-panel p-6" data-testid="home-summary">
+          {[
+            { label: t('home.totalUsed'), value: formatBytes(drives.reduce((n, d) => n + d.usedBytes, 0), i18n.language), tone: '' },
+            { label: t('home.totalFree'), value: formatBytes(drives.reduce((n, d) => n + d.freeBytes, 0), i18n.language), tone: 'text-ok' },
+            { label: t('home.totalDrives'), value: String(drives.length), tone: '' }
+          ].map((s) => (
+            <div key={s.label}>
+              <p className="text-xs font-medium uppercase tracking-wide text-muted">{s.label}</p>
+              <p className={`text-3xl font-semibold tracking-tight tabular-nums ${s.tone}`}>{s.value}</p>
+            </div>
+          ))}
+        </div>
+      )}
 
       {loading && <p className="text-sm text-muted">{t('drives.loading')}</p>}
       {error && (

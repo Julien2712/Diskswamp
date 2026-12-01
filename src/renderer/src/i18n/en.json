@@ -7,11 +7,15 @@
     "drives": "Drives",
     "explorer": "Explorer",
     "insights": "Insights",
-    "settings": "Settings"
+    "settings": "Settings",
+    "lastScan": "Last scan"
   },
   "home": {
     "title": "Your drives",
-    "version": "Version {{version}} on {{platform}}"
+    "version": "Version {{version}} on {{platform}}",
+    "totalUsed": "Used space",
+    "totalFree": "Free space",
+    "totalDrives": "Drives"
   },
   "settings": {
     "language": "Language",

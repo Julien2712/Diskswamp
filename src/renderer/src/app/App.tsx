@@ -12,7 +12,7 @@ import { Scan } from '../pages/Scan'
 
 export function App() {
   const { t } = useTranslation()
-  const { running } = useScan()
+  const { running, scan, progress } = useScan()
   const location = useLocation()
   const items = [
     { to: '/', label: t('nav.drives'), end: true, id: 'nav-drives', icon: <DriveIcon /> },
@@ -45,6 +45,16 @@ export function App() {
             </NavLink>
           ))}
         </nav>
+        {scan && (
+          <NavLink to={running ? '/scan' : '/explorer'} className="rounded-xl border border-line bg-panel2 p-3 text-xs transition hover:border-accent" data-testid="scan-card">
+            <p className="flex items-center gap-2 font-medium">
+              {running && <span className="size-2 animate-pulse rounded-full bg-accent" aria-hidden="true" />}
+              {running ? t('scan.running') : t('nav.lastScan')}
+            </p>
+            <p className="mt-1 truncate text-muted" title={scan.rootPath}>{scan.rootPath}</p>
+            {running && progress && <p className="mt-0.5 tabular-nums text-muted">{progress.filesScanned.toLocaleString()}</p>}
+          </NavLink>
+        )}
         <div className="mt-auto space-y-3">
           <ThemeToggle />
           <LanguageSwitcher />

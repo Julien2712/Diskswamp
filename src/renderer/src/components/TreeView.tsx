@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next'
 import type { TreeEntry } from '@shared/scan'
 import { formatBytes } from '../lib/format'
 import { share, visibleRange, type TreeRow } from '../lib/tree'
+import { ChevronIcon, FileIcon, FolderIcon, StackIcon } from './Icons'
 
-const ROW_HEIGHT = 32
+const ROW_HEIGHT = 40
 const INDENT = 18
 
 interface TreeViewProps {
@@ -124,13 +125,13 @@ export function TreeView({ rows, onToggle, onExpand, onCollapse, onSelect, onCon
       tabIndex={0}
       onKeyDown={onKeyDown}
       onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
-      className="relative min-h-0 flex-1 overflow-auto rounded-lg border border-line bg-panel outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="relative min-h-0 flex-1 overflow-auto card outline-none focus-visible:ring-2 focus-visible:ring-accent"
       data-testid="tree"
     >
-      <div style={{ height: rows.length * ROW_HEIGHT, position: 'relative' }}>
+      <div style={{ height: rows.length * ROW_HEIGHT + 8, position: 'relative', top: 4 }}>
         {rows.slice(range.start, range.end).map((row, offset) => {
           const index = range.start + offset
-          const style = { position: 'absolute' as const, top: index * ROW_HEIGHT, height: ROW_HEIGHT, left: 0, right: 0, paddingLeft: 8 + row.depth * INDENT }
+          const style = { position: 'absolute' as const, top: index * ROW_HEIGHT, height: ROW_HEIGHT - 4, left: 0, right: 0, paddingLeft: 8 + row.depth * INDENT }
           const selected = index === activeIndex
 
           if (row.type === 'loading') {
@@ -170,24 +171,27 @@ export function TreeView({ rows, onToggle, onExpand, onCollapse, onSelect, onCon
                 select(index)
                 if (expandable && entry.nodeId !== null) onToggle(entry.nodeId)
               }}
-              className={`flex cursor-default items-center gap-2 pr-3 text-sm ${
-                selected ? 'bg-accent-soft' : 'hover:bg-bg'
+              className={`mx-1.5 flex cursor-default items-center gap-3 rounded-lg pr-3 text-sm transition-colors ${
+                selected ? 'bg-accent-soft' : 'hover:bg-panel2'
               }`}
               title={entry.path}
               data-testid="tree-row"
             >
-              <span className="w-4 shrink-0 text-center text-muted" aria-hidden="true">
-                {expandable ? (row.expanded ? '▾' : '▸') : ''}
+              <span className={`grid w-4 shrink-0 place-items-center text-muted transition-transform ${row.expanded ? 'rotate-90' : ''}`} aria-hidden="true">
+                {expandable ? <ChevronIcon /> : null}
               </span>
-              <span className={`min-w-0 flex-1 truncate ${entry.kind === 'small' ? 'italic text-muted' : ''}`}>{label}</span>
+              <span className={`shrink-0 ${entry.kind === 'dir' ? 'text-accent' : 'text-muted'}`} aria-hidden="true">
+                {entry.kind === 'dir' ? <FolderIcon /> : entry.kind === 'file' ? <FileIcon /> : <StackIcon />}
+              </span>
+              <span data-testid="row-name" className={`min-w-0 flex-1 truncate ${entry.kind === 'small' ? 'italic text-muted' : entry.kind === 'dir' ? 'font-medium' : ''}`}>{label}</span>
               <span className="hidden w-24 shrink-0 text-right text-xs text-muted sm:block">
                 {t('explorer.items', { count: entry.items })}
               </span>
-              <span className="h-2 w-28 shrink-0 overflow-hidden rounded bg-line" aria-hidden="true">
-                <span className={`block h-full ${BAR_COLOR[entry.kind]}`} style={{ width: `${percent}%` }} />
+              <span className="h-1.5 w-28 shrink-0 overflow-hidden rounded-full bg-panel2" aria-hidden="true">
+                <span className={`block h-full rounded-full ${BAR_COLOR[entry.kind]}`} style={{ width: `${percent}%` }} />
               </span>
               <span className="w-14 shrink-0 text-right text-xs text-muted">{pct.format(percent)} %</span>
-              <span className="w-24 shrink-0 text-right tabular-nums">{formatBytes(entry.size, i18n.language)}</span>
+              <span className="w-24 shrink-0 text-right font-medium tabular-nums">{formatBytes(entry.size, i18n.language)}</span>
             </div>
           )
         })}
