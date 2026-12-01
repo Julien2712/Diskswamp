@@ -48,12 +48,12 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
       ref={ref}
       role="menu"
       style={{ left, top }}
-      className="fixed z-40 w-52 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-sm shadow-xl dark:border-slate-600 dark:bg-slate-800"
+      className="fixed z-40 w-52 overflow-hidden rounded-lg border border-line bg-panel py-1 text-sm shadow-pop"
       data-testid="context-menu"
     >
       {items.map((item) => (
         <div key={item.id}>
-          {item.separator && <div className="my-1 h-px bg-slate-200 dark:bg-slate-700" />}
+          {item.separator && <div className="my-1 h-px bg-line" />}
           <button
             type="button"
             role="menuitem"
@@ -63,8 +63,8 @@ export function ContextMenu({ x, y, items, onClose }: ContextMenuProps) {
               item.onSelect()
             }}
             data-testid={`menu-${item.id}`}
-            className={`block w-full px-3 py-1.5 text-left hover:bg-slate-100 focus:bg-slate-100 focus:outline-none disabled:opacity-40 dark:hover:bg-slate-700 dark:focus:bg-slate-700 ${
-              item.danger ? 'text-red-600 dark:text-red-400' : ''
+            className={`block w-full px-3 py-1.5 text-left hover:bg-panel2 focus:bg-panel2 focus:outline-none disabled:opacity-40 ${
+              item.danger ? 'text-danger' : ''
             }`}
           >
             {item.label}

@@ -29,9 +29,9 @@ export function Home() {
   }, [])
 
   return (
-    <section className="mx-auto max-w-4xl space-y-4">
+    <section className="mx-auto w-full max-w-5xl space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-semibold" data-testid="home-title">
+        <h2 className="text-3xl font-semibold tracking-tight" data-testid="home-title">
           {t('home.title')}
         </h2>
         <div className="flex gap-2">
@@ -45,7 +45,7 @@ export function Home() {
               }
             })
           }}
-          className="rounded bg-sky-600 px-3 py-1 text-sm text-white hover:bg-sky-700"
+          className="btn btn-primary"
           data-testid="pick-folder"
         >
           {t('drives.pickFolder')}
@@ -53,24 +53,24 @@ export function Home() {
         <button
           type="button"
           onClick={refresh}
-          className="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800"
+          className="btn"
         >
           {t('drives.refresh')}
         </button>
         </div>
       </div>
-      <p className="text-slate-600 dark:text-slate-300">{t('app.tagline')}</p>
+      <p className="-mt-3 text-muted">{t('app.tagline')}</p>
 
-      {loading && <p className="text-sm text-slate-500">{t('drives.loading')}</p>}
+      {loading && <p className="text-sm text-muted">{t('drives.loading')}</p>}
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-danger">
           {t('drives.error')}
         </p>
       )}
       {!loading && !error && drives.length === 0 && (
-        <p className="text-sm text-slate-500">{t('drives.empty')}</p>
+        <p className="text-sm text-muted">{t('drives.empty')}</p>
       )}
-      <div className="grid gap-4 sm:grid-cols-2" data-testid="drive-list">
+      <div className="grid gap-5 lg:grid-cols-2" data-testid="drive-list">
         {drives.map((drive) => (
           <DriveCard
             key={drive.id}
@@ -84,7 +84,7 @@ export function Home() {
       </div>
 
       {info && (
-        <p className="text-xs text-slate-400" data-testid="app-version">
+        <p className="pt-2 text-xs text-muted" data-testid="app-version">
           {t('home.version', { version: info.version, platform: info.platform })}
         </p>
       )}

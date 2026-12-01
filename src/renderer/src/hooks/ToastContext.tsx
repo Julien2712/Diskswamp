@@ -40,7 +40,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             data-testid="toast"
             data-kind={toast.kind}
             className={`pointer-events-auto flex items-start gap-3 rounded-lg px-4 py-3 text-sm shadow-lg ${
-              toast.kind === 'error' ? 'bg-red-600 text-white' : toast.kind === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-white'
+              toast.kind === 'error' ? 'bg-danger text-white' : toast.kind === 'success' ? 'bg-ok text-white' : 'bg-fg text-bg'
             }`}
           >
             <span className="flex-1 break-words">{toast.text}</span>

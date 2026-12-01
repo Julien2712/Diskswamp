@@ -20,9 +20,9 @@ interface TreeViewProps {
 }
 
 const BAR_COLOR: Record<TreeEntry['kind'], string> = {
-  dir: 'bg-sky-500',
-  file: 'bg-amber-500',
-  small: 'bg-slate-400'
+  dir: 'bg-accent',
+  file: 'bg-warn',
+  small: 'bg-muted'
 }
 
 export function TreeView({ rows, onToggle, onExpand, onCollapse, onSelect, onContextMenu, onDelete }: TreeViewProps) {
@@ -124,7 +124,7 @@ export function TreeView({ rows, onToggle, onExpand, onCollapse, onSelect, onCon
       tabIndex={0}
       onKeyDown={onKeyDown}
       onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
-      className="relative min-h-0 flex-1 overflow-auto rounded-lg border border-slate-200 bg-white outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:border-slate-700 dark:bg-slate-800"
+      className="relative min-h-0 flex-1 overflow-auto rounded-lg border border-line bg-panel outline-none focus-visible:ring-2 focus-visible:ring-accent"
       data-testid="tree"
     >
       <div style={{ height: rows.length * ROW_HEIGHT, position: 'relative' }}>
@@ -135,14 +135,14 @@ export function TreeView({ rows, onToggle, onExpand, onCollapse, onSelect, onCon
 
           if (row.type === 'loading') {
             return (
-              <div key={row.key} style={style} className="flex items-center text-sm text-slate-400">
+              <div key={row.key} style={style} className="flex items-center text-sm text-muted">
                 {t('explorer.loading')}
               </div>
             )
           }
           if (row.type === 'more') {
             return (
-              <div key={row.key} style={style} className="flex items-center text-sm italic text-slate-400">
+              <div key={row.key} style={style} className="flex items-center text-sm italic text-muted">
                 {t('explorer.more', { count: row.count })}
               </div>
             )
@@ -171,22 +171,22 @@ export function TreeView({ rows, onToggle, onExpand, onCollapse, onSelect, onCon
                 if (expandable && entry.nodeId !== null) onToggle(entry.nodeId)
               }}
               className={`flex cursor-default items-center gap-2 pr-3 text-sm ${
-                selected ? 'bg-sky-50 dark:bg-slate-700' : 'hover:bg-slate-50 dark:hover:bg-slate-700/50'
+                selected ? 'bg-accent-soft' : 'hover:bg-bg'
               }`}
               title={entry.path}
               data-testid="tree-row"
             >
-              <span className="w-4 shrink-0 text-center text-slate-400" aria-hidden="true">
+              <span className="w-4 shrink-0 text-center text-muted" aria-hidden="true">
                 {expandable ? (row.expanded ? '▾' : '▸') : ''}
               </span>
-              <span className={`min-w-0 flex-1 truncate ${entry.kind === 'small' ? 'italic text-slate-500' : ''}`}>{label}</span>
-              <span className="hidden w-24 shrink-0 text-right text-xs text-slate-400 sm:block">
+              <span className={`min-w-0 flex-1 truncate ${entry.kind === 'small' ? 'italic text-muted' : ''}`}>{label}</span>
+              <span className="hidden w-24 shrink-0 text-right text-xs text-muted sm:block">
                 {t('explorer.items', { count: entry.items })}
               </span>
-              <span className="h-2 w-28 shrink-0 overflow-hidden rounded bg-slate-200 dark:bg-slate-700" aria-hidden="true">
+              <span className="h-2 w-28 shrink-0 overflow-hidden rounded bg-line" aria-hidden="true">
                 <span className={`block h-full ${BAR_COLOR[entry.kind]}`} style={{ width: `${percent}%` }} />
               </span>
-              <span className="w-14 shrink-0 text-right text-xs text-slate-500">{pct.format(percent)} %</span>
+              <span className="w-14 shrink-0 text-right text-xs text-muted">{pct.format(percent)} %</span>
               <span className="w-24 shrink-0 text-right tabular-nums">{formatBytes(entry.size, i18n.language)}</span>
             </div>
           )

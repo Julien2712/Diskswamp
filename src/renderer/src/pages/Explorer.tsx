@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { PathSegment, StartScanResult, TreeEntry } from '@shared/scan'
+import { ArrowUpIcon } from '../components/Icons'
 import { Breadcrumb } from '../components/Breadcrumb'
 import { ContextMenu, type MenuItem } from '../components/ContextMenu'
 import { TreeView } from '../components/TreeView'
@@ -32,8 +33,8 @@ export function Explorer() {
   if (!scan) {
     return (
       <section className="mx-auto max-w-3xl space-y-3">
-        <p className="text-slate-500">{t('scan.none')}</p>
-        <Link to="/" className="text-sky-600 underline">{t('scan.back')}</Link>
+        <p className="text-muted">{t('scan.none')}</p>
+        <Link to="/" className="text-accent underline">{t('scan.back')}</Link>
       </section>
     )
   }
@@ -127,15 +128,15 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
     <section className="mx-auto flex h-full w-full max-w-6xl flex-col gap-3" data-testid="explorer-page">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="truncate text-xl font-semibold" title={scan.rootPath}>{scan.rootPath}</h2>
-          <p className="text-sm text-slate-500" data-testid="explorer-total">
+          <h2 className="truncate text-2xl font-semibold tracking-tight" title={scan.rootPath}>{scan.rootPath}</h2>
+          <p className="text-sm text-muted" data-testid="explorer-total">
             {formatBytes(total, i18n.language)}
             {running && <span className="ml-2">{t('explorer.scanning')}</span>}
             {summary?.status === 'cancelled' && <span className="ml-2">{t('explorer.partial')}</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div role="group" aria-label={t('explorer.viewLabel')} className="flex overflow-hidden rounded border border-slate-300 text-sm dark:border-slate-600">
+          <div role="group" aria-label={t('explorer.viewLabel')} className="segmented">
             {(['list', 'treemap'] as const).map((v) => (
               <button
                 key={v}
@@ -143,7 +144,7 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
                 aria-pressed={view === v}
                 onClick={() => setView(v)}
                 data-testid={`view-${v}`}
-                className={`px-3 py-1 ${view === v ? 'bg-sky-600 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+                
               >
                 {t(`explorer.view.${v}`)}
               </button>
@@ -154,18 +155,18 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
             onClick={() => selected && requestDelete(selected, false)}
             disabled={!selected || selected.kind === 'small' || running}
             title={running ? t('delete.waitScan') : undefined}
-            className="rounded border border-red-300 px-3 py-1 text-sm text-red-700 hover:bg-red-50 disabled:opacity-40 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950"
+            className="btn btn-ghost-danger"
             data-testid="delete-button"
           >
             {t('menu.trash')}
           </button>
-          <Link to="/scan" className="rounded border border-slate-300 px-3 py-1 text-sm dark:border-slate-600">
+          <Link to="/scan" className="btn">
             {t('explorer.scanDetails')}
           </Link>
           <button
             type="button"
             onClick={tree.refresh}
-            className="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800"
+            className="btn"
           >
             {t('drives.refresh')}
           </button>
@@ -178,10 +179,10 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
             type="button"
             onClick={goUp}
             disabled={focus.length <= 1}
-            className="rounded border border-slate-300 px-2 py-1 text-sm disabled:opacity-40 dark:border-slate-600"
+            className="btn btn-sm"
             data-testid="treemap-up"
           >
-            ↑ {t('explorer.up')}
+            <ArrowUpIcon /> {t('explorer.up')}
           </button>
           <Breadcrumb segments={focus} onSelect={(index) => applyFocus(focus.slice(0, index + 1))} />
         </div>
@@ -189,11 +190,11 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
 
       {empty ? (
         running ? (
-          <p className="text-slate-500" data-testid="explorer-waiting">
+          <p className="text-muted" data-testid="explorer-waiting">
             {t('explorer.waiting', { count: progress?.filesScanned ?? 0 })}
           </p>
         ) : (
-          <p className="text-slate-500">{t('explorer.empty')}</p>
+          <p className="text-muted">{t('explorer.empty')}</p>
         )
       ) : view === 'list' ? (
         <TreeView

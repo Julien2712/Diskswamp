@@ -14,7 +14,13 @@
     "version": "Version {{version}} sur {{platform}}"
   },
   "settings": {
-    "language": "Langue"
+    "language": "Langue",
+    "theme": "Thème",
+    "themes": {
+      "light": "Clair",
+      "system": "Système",
+      "dark": "Sombre"
+    }
   },
   "drives": {
     "loading": "Détection des disques…",
@@ -54,7 +60,8 @@
       "refused": "La demande a été annulée ou n'est pas disponible."
     },
     "fastError": "Le mode rapide a échoué, l'analyse standard a été utilisée ({{message}}).",
-    "openExplorer": "Ouvrir l'explorateur"
+    "openExplorer": "Ouvrir l'explorateur",
+    "running": "Analyse en cours…"
   },
   "explorer": {
     "treeLabel": "Dossiers triés par taille",

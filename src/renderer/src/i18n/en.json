@@ -14,7 +14,13 @@
     "version": "Version {{version}} on {{platform}}"
   },
   "settings": {
-    "language": "Language"
+    "language": "Language",
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "system": "System",
+      "dark": "Dark"
+    }
   },
   "drives": {
     "loading": "Detecting drives…",
@@ -54,7 +60,8 @@
       "refused": "The request was cancelled or is not available."
     },
     "fastError": "Fast mode failed, the standard scan was used instead ({{message}}).",
-    "openExplorer": "Open explorer"
+    "openExplorer": "Open explorer",
+    "running": "Scanning…"
   },
   "explorer": {
     "treeLabel": "Folders sorted by size",

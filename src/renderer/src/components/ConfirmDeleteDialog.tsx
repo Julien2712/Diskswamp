@@ -35,22 +35,22 @@ export function ConfirmDeleteDialog({ entry, permanent, busy, onConfirm, onCance
         e.preventDefault()
         if (!busy) onCancel()
       }}
-      className="m-auto w-[28rem] max-w-[92vw] rounded-xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-900/50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+      className="m-auto w-[28rem] max-w-[92vw] rounded-2xl border border-line bg-panel p-0 text-fg shadow-pop backdrop:bg-black/50 backdrop:backdrop-blur-sm"
       data-testid="confirm-dialog"
     >
       <div className="space-y-4 p-6">
         <h2 className="text-lg font-semibold">
           {permanent ? t('delete.permanentTitle') : t('delete.trashTitle')}
         </h2>
-        <div className="rounded-lg bg-slate-100 p-3 text-sm dark:bg-slate-900">
+        <div className="rounded-lg bg-panel2 p-3 text-sm">
           <p className="break-all font-medium">{entry.name}</p>
-          <p className="mt-1 break-all text-xs text-slate-500">{entry.path}</p>
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-1 break-all text-xs text-muted">{entry.path}</p>
+          <p className="mt-2 text-xs text-muted">
             {size}
             {entry.kind === 'dir' && ` · ${t('explorer.items', { count: entry.items })}`}
           </p>
         </div>
-        <p className="text-sm text-slate-600 dark:text-slate-300">
+        <p className="text-sm text-fg">
           {permanent ? t('delete.permanentBody', { size }) : t('delete.trashBody', { size })}
         </p>
         {permanent && (
@@ -70,7 +70,7 @@ export function ConfirmDeleteDialog({ entry, permanent, busy, onConfirm, onCance
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="rounded border border-slate-300 px-4 py-1.5 text-sm hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:hover:bg-slate-700"
+            className="btn"
             data-testid="confirm-cancel"
           >
             {t('delete.cancel')}
@@ -79,7 +79,7 @@ export function ConfirmDeleteDialog({ entry, permanent, busy, onConfirm, onCance
             type="button"
             onClick={onConfirm}
             disabled={!canConfirm}
-            className={`rounded px-4 py-1.5 text-sm text-white disabled:opacity-50 ${permanent ? 'bg-red-600 hover:bg-red-700' : 'bg-sky-600 hover:bg-sky-700'}`}
+            className={`btn ${permanent ? 'btn-danger' : 'btn-primary'}`}
             data-testid="confirm-ok"
           >
             {busy ? t('delete.working') : permanent ? t('delete.permanentConfirm') : t('delete.trashConfirm')}

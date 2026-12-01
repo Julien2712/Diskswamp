@@ -6,15 +6,16 @@
   "main": "./out/main/index.js",
   "author": "DiskSweep contributors",
   "scripts": {
-    "dev": "electron-vite dev",
-    "build": "electron-vite build",
+    "dev": "npm run logo && electron-vite dev",
+    "build": "npm run logo && electron-vite build",
     "preview": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "npm run build && playwright test",
-    "dist": "npm run build && electron-builder"
+    "dist": "npm run build && electron-builder",
+    "logo": "node scripts/sync-logo.mjs"
   },
   "dependencies": {
     "i18next": "^27.2.10",

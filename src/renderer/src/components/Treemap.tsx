@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChildrenResult, TreeEntry } from '@shared/scan'
+import { THEME_EVENT } from '../lib/theme'
 import { fileColor, folderColor, isDarkTheme, smallColor } from '../lib/colors'
 import { formatBytes } from '../lib/format'
 import { hitTest, squarify, type Placed } from '../lib/treemap'
@@ -109,6 +110,10 @@ export function Treemap({ data, onOpen, onContextMenu }: TreemapProps) {
   }, [placed, size, hover, t, i18n.language])
 
   useEffect(() => draw(), [draw])
+  useEffect(() => {
+    window.addEventListener(THEME_EVENT, draw)
+    return () => window.removeEventListener(THEME_EVENT, draw)
+  }, [draw])
 
   const locate = (event: React.MouseEvent): { cell: Placed<Cell>; x: number; y: number } | null => {
     const rect = canvasRef.current?.getBoundingClientRect()
@@ -146,18 +151,18 @@ export function Treemap({ data, onOpen, onContextMenu }: TreemapProps) {
       />
       {hover && hovered && (
         <div
-          className="pointer-events-none absolute z-10 max-w-xs rounded-md bg-slate-900/95 px-3 py-2 text-xs text-white shadow-lg"
+          className="pointer-events-none absolute z-10 max-w-xs rounded-md bg-fg px-3 py-2 text-xs text-bg shadow-pop"
           style={{ left: Math.min(hover.x + 14, Math.max(0, size.w - 240)), top: Math.min(hover.y + 14, Math.max(0, size.h - 70)) }}
           data-testid="treemap-tooltip"
         >
           <div className="truncate font-medium">
             {hovered.kind === 'small' ? t('explorer.smallFiles', { count: hovered.entry?.items ?? 0 }) : hovered.name}
           </div>
-          <div className="mt-0.5 text-slate-300">
+          <div className="mt-0.5 opacity-70">
             {formatBytes(hover.cell.size, i18n.language)} · {pct.format(total > 0 ? (hover.cell.size / total) * 100 : 0)} %
           </div>
           {hovered.entry && hovered.kind !== 'small' && (
-            <div className="mt-0.5 truncate text-slate-400">{hovered.entry.path}</div>
+            <div className="mt-0.5 truncate text-muted">{hovered.entry.path}</div>
           )}
         </div>
       )}
