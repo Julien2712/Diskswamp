@@ -25,7 +25,9 @@ function sameName(a: string, b: string, ci: boolean): boolean {
 }
 
 /** Folders matching an absolute pattern whose segments may be `*`. Only searches inside the scan. */
-export function findByPattern(store: TreeStore, pattern: string, caseInsensitive: boolean): DirNode[] {
+export function findByPattern(store: TreeStore, rawPattern: string, caseInsensitive: boolean): DirNode[] {
+  // Templates may use either separator: compare in the host's own.
+  const pattern = rawPattern.replace(/[\\/]+/g, sep)
   const root = store.rootPath.replace(/[\\/]+$/, '')
   const normalizedRoot = caseInsensitive ? root.toLowerCase() : root
   const normalizedPattern = caseInsensitive ? pattern.toLowerCase() : pattern
