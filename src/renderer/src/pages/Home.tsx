@@ -1,106 +1,145 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
-import { useScan } from '../hooks/ScanContext'
+import { Link, useNavigate } from 'react-router-dom'
 import type { AppInfo } from '@shared/ipc'
-import { DriveCard } from '../components/DriveCard'
+import { DriveCard, Ring } from '../components/DriveCard'
+import { FolderIcon, GridIcon, RefreshIcon, SparklesIcon } from '../components/Icons'
+import { useScan } from '../hooks/ScanContext'
 import { useDrives } from '../hooks/useDrives'
-import { formatBytes } from '../lib/format'
+import { formatBytes, usedPercent } from '../lib/format'
 
 export function Home() {
   const { t, i18n } = useTranslation()
   const [info, setInfo] = useState<AppInfo | null>(null)
   const { drives, loading, error, refresh } = useDrives()
-  const { start } = useScan()
+  const { start, scan, running } = useScan()
   const navigate = useNavigate()
+  const locale = i18n.language
 
   useEffect(() => {
     let cancelled = false
     window.api
       .getAppInfo()
-      .then((value) => {
-        if (!cancelled) setInfo(value)
-      })
-      .catch(() => {
-        // preload unavailable (e.g. plain browser): ignore
-      })
-    return () => {
-      cancelled = true
-    }
+      .then((value) => { if (!cancelled) setInfo(value) })
+      .catch(() => { /* preload unavailable (plain browser): ignore */ })
+    return () => { cancelled = true }
   }, [])
 
+  const used = drives.reduce((n, d) => n + d.usedBytes, 0)
+  const free = drives.reduce((n, d) => n + d.freeBytes, 0)
+  const percent = usedPercent(used, used + free)
+
+  const pickFolder = (): void => {
+    void window.api.pickFolder().then((path) => {
+      if (path) {
+        void start(path)
+        void navigate('/scan')
+      }
+    })
+  }
+
+  const tools: { to: string; icon: ReactNode; name: string; desc: string; id: string; tone: string }[] = [
+    { to: '/explorer', icon: <FolderIcon />, name: t('home.tools.explorer.name'), desc: t('home.tools.explorer.desc'), id: 'tool-explorer', tone: 'bg-accent-soft text-accent' },
+    { to: '/categories', icon: <GridIcon />, name: t('home.tools.categories.name'), desc: t('home.tools.categories.desc'), id: 'tool-categories', tone: 'bg-ok-soft text-ok' },
+    { to: '/insights', icon: <SparklesIcon />, name: t('home.tools.insights.name'), desc: t('home.tools.insights.desc'), id: 'tool-insights', tone: 'bg-warn-soft text-warn' }
+  ]
+
   return (
-    <section className="mx-auto w-full max-w-5xl space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-semibold tracking-tight" data-testid="home-title">
-          {t('home.title')}
-        </h2>
-        <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            void window.api.pickFolder().then((path) => {
-              if (path) {
-                void start(path)
-                void navigate('/scan')
-              }
-            })
-          }}
-          className="btn btn-primary"
-          data-testid="pick-folder"
-        >
-          {t('drives.pickFolder')}
-        </button>
-        <button
-          type="button"
-          onClick={refresh}
-          className="btn"
-        >
-          {t('drives.refresh')}
-        </button>
+    <section className="mx-auto w-full max-w-5xl space-y-8">
+      {/* Hero */}
+      <div className="card relative overflow-hidden p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-24 -top-28 size-80 rounded-full bg-accent/20 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-32 left-1/3 size-72 rounded-full bg-ok/10 blur-3xl" aria-hidden="true" />
+        <div className="relative flex flex-wrap items-center gap-x-10 gap-y-6">
+          {drives.length > 0 && (
+            <Ring percent={percent} size={148} stroke={12}>
+              <div className="text-center">
+                <p className="text-3xl font-semibold tabular-nums">{Math.round(percent)}<span className="text-base text-muted">%</span></p>
+                <p className="text-[11px] uppercase tracking-wide text-muted">{t('home.used')}</p>
+              </div>
+            </Ring>
+          )}
+          <div className="min-w-0 flex-1 basis-72" data-testid="home-summary">
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl" data-testid="home-title">{t('home.title')}</h2>
+            <p className="mt-1 text-muted">{t('app.tagline')}</p>
+            {drives.length > 0 && (
+              <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+                {[
+                  { label: t('home.totalUsed'), value: formatBytes(used, locale), tone: '' },
+                  { label: t('home.totalFree'), value: formatBytes(free, locale), tone: 'text-ok' },
+                  { label: t('home.totalDrives'), value: String(drives.length), tone: '' }
+                ].map((s) => (
+                  <div key={s.label}>
+                    <dt className="text-xs font-medium uppercase tracking-wide text-muted">{s.label}</dt>
+                    <dd className={`text-2xl font-semibold tabular-nums ${s.tone}`}>{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <div className="mt-6 flex flex-wrap gap-2">
+              <button type="button" onClick={pickFolder} className="btn btn-primary" data-testid="pick-folder">
+                <FolderIcon /> {t('drives.pickFolder')}
+              </button>
+              <button type="button" onClick={refresh} className="btn">
+                <RefreshIcon /> {t('drives.refresh')}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
-      <p className="-mt-3 text-muted">{t('app.tagline')}</p>
 
-      {drives.length > 0 && (
-        <div className="card flex flex-wrap items-center gap-x-10 gap-y-3 bg-gradient-to-br from-accent-soft to-panel p-6" data-testid="home-summary">
-          {[
-            { label: t('home.totalUsed'), value: formatBytes(drives.reduce((n, d) => n + d.usedBytes, 0), i18n.language), tone: '' },
-            { label: t('home.totalFree'), value: formatBytes(drives.reduce((n, d) => n + d.freeBytes, 0), i18n.language), tone: 'text-ok' },
-            { label: t('home.totalDrives'), value: String(drives.length), tone: '' }
-          ].map((s) => (
-            <div key={s.label}>
-              <p className="text-xs font-medium uppercase tracking-wide text-muted">{s.label}</p>
-              <p className={`text-3xl font-semibold tracking-tight tabular-nums ${s.tone}`}>{s.value}</p>
-            </div>
+      {/* Tools */}
+      <div>
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h3 className="text-lg font-semibold">{t('home.tools.title')}</h3>
+          {scan ? (
+            <p className="truncate text-xs text-muted">{running ? t('scan.running') : t('home.tools.ready', { path: scan.rootPath })}</p>
+          ) : (
+            <p className="text-xs text-muted">{t('home.tools.needScan')}</p>
+          )}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {tools.map((tool) => (
+            <Link
+              key={tool.to}
+              to={scan ? tool.to : '/'}
+              onClick={(e) => { if (!scan) e.preventDefault() }}
+              aria-disabled={!scan}
+              data-testid={tool.id}
+              className={`card flex flex-col gap-3 p-5 transition ${scan ? 'hover:-translate-y-0.5 hover:shadow-pop' : 'cursor-not-allowed opacity-55'}`}
+            >
+              <span className={`grid size-10 place-items-center rounded-xl ${tool.tone}`}>{tool.icon}</span>
+              <div>
+                <p className="font-semibold">{tool.name}</p>
+                <p className="mt-0.5 text-sm text-muted">{tool.desc}</p>
+              </div>
+            </Link>
           ))}
         </div>
-      )}
+      </div>
 
-      {loading && <p className="text-sm text-muted">{t('drives.loading')}</p>}
-      {error && (
-        <p role="alert" className="text-sm text-danger">
-          {t('drives.error')}
-        </p>
-      )}
-      {!loading && !error && drives.length === 0 && (
-        <p className="text-sm text-muted">{t('drives.empty')}</p>
-      )}
-      <div className="grid gap-5 lg:grid-cols-2" data-testid="drive-list">
-        {drives.map((drive) => (
-          <DriveCard
-            key={drive.id}
-            drive={drive}
-            onScan={(d) => {
-              void start(d.mountPoint)
-              void navigate('/scan')
-            }}
-          />
-        ))}
+      {/* Drives */}
+      <div>
+        <h3 className="mb-3 text-lg font-semibold">{t('home.drives')}</h3>
+        {loading && <p className="text-sm text-muted">{t('drives.loading')}</p>}
+        {error && <p role="alert" className="text-sm text-danger">{t('drives.error')}</p>}
+        {!loading && !error && drives.length === 0 && <p className="text-sm text-muted">{t('drives.empty')}</p>}
+        <div className="grid gap-5 lg:grid-cols-2" data-testid="drive-list">
+          {drives.map((drive) => (
+            <DriveCard
+              key={drive.id}
+              drive={drive}
+              onScan={(d) => {
+                void start(d.mountPoint)
+                void navigate('/scan')
+              }}
+            />
+          ))}
+        </div>
       </div>
 
       {info && (
-        <p className="pt-2 text-xs text-muted" data-testid="app-version">
+        <p className="text-xs text-muted" data-testid="app-version">
           {t('home.version', { version: info.version, platform: info.platform })}
         </p>
       )}

@@ -16,7 +16,26 @@
     "version": "Version {{version}} sur {{platform}}",
     "totalUsed": "Espace utilisé",
     "totalFree": "Espace libre",
-    "totalDrives": "Disques"
+    "totalDrives": "Disques",
+    "used": "utilisé",
+    "drives": "Disques",
+    "tools": {
+      "title": "Outils",
+      "needScan": "Analysez un disque pour les débloquer",
+      "ready": "Prêt — {{path}}",
+      "explorer": {
+        "name": "Explorateur",
+        "desc": "Parcourez les dossiers par taille, en liste ou en treemap."
+      },
+      "categories": {
+        "name": "Catégories",
+        "desc": "Jeux, applis, documents, médias… voyez ce qui prend la place."
+      },
+      "insights": {
+        "name": "Analyses",
+        "desc": "Caches, vieux téléchargements et dossiers de dev à nettoyer."
+      }
+    }
   },
   "settings": {
     "language": "Langue",

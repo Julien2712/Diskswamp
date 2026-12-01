@@ -16,7 +16,26 @@
     "version": "Version {{version}} on {{platform}}",
     "totalUsed": "Used space",
     "totalFree": "Free space",
-    "totalDrives": "Drives"
+    "totalDrives": "Drives",
+    "used": "used",
+    "drives": "Drives",
+    "tools": {
+      "title": "Tools",
+      "needScan": "Scan a drive to unlock them",
+      "ready": "Ready — {{path}}",
+      "explorer": {
+        "name": "Explorer",
+        "desc": "Browse folders by size, as a list or a treemap."
+      },
+      "categories": {
+        "name": "Categories",
+        "desc": "Games, apps, documents, media… see what takes the space."
+      },
+      "insights": {
+        "name": "Insights",
+        "desc": "Caches, old downloads and dev folders you can clean."
+      }
+    }
   },
   "settings": {
     "language": "Language",
