@@ -44,7 +44,7 @@ export function ConfirmDeleteDialog({ entry, permanent, busy, onConfirm, onCance
         </h2>
         <div className="rounded-lg bg-panel2 p-3 text-sm">
           <p className="break-all font-medium">{entry.name}</p>
-          <p className="mt-1 break-all text-xs text-muted">{entry.path}</p>
+          <p className="mt-1 whitespace-pre-line break-all text-xs text-muted">{entry.path}</p>
           <p className="mt-2 text-xs text-muted">
             {size}
             {entry.kind === 'dir' && ` · ${t('explorer.items', { count: entry.items })}`}

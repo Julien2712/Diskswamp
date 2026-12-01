@@ -31,6 +31,14 @@ export interface DownloadsInsight {
   oldTotalSize: number
 }
 
+export interface ForgottenInsight {
+  thresholdDays: number
+  minBytes: number
+  /** Big files nobody modified for a long time, outside system and program folders. Largest first. */
+  files: InsightItem[]
+  total: number
+}
+
 export interface InsightsResult {
   rootPath: string
   totalSize: number
@@ -41,6 +49,7 @@ export interface InsightsResult {
   devFolders: InsightItem[]
   devFoldersTotal: number
   downloads: DownloadsInsight
+  forgotten: ForgottenInsight
 }
 
 export interface InsightsRequest {

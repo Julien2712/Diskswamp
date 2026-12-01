@@ -44,6 +44,10 @@ beforeAll(async () => {
   await put('proj/src/__pycache__/a.pyc', 1.5 * MB)
   await put('proj/src/main.py', 10)
   await put('videos/film.mkv', 8 * MB)
+  await put('forgot/old-film.mkv', 4 * MB, 500)
+  await put('forgot2/recent.mkv', 4 * MB, 20)
+  await put('forgot2/tiny-old.txt', 10, 900)
+  await put('forgot/Program Files/App/old.dll', 4 * MB, 800)
   const manager = new ScanManager({ createExecutor: () => new InlineExecutor(), concurrency: 2 })
   const scan = manager.start(root)
   await scan.done
@@ -148,5 +152,13 @@ describe('expandTemplate', () => {
   })
   it('keeps POSIX paths', () => {
     expect(expandTemplate('~/.cache/pip', { platform: 'linux', homeDir: '/home/u', env: {} })).toBe('/home/u/.cache/pip')
+  })
+})
+
+describe('forgotten big files', () => {
+  it('reports big old files outside program and system folders', () => {
+    const { forgotten } = computeInsights(store, options({ forgottenMinBytes: 3 * MB, forgottenDays: 365 }))
+    expect(forgotten.files.map((f) => f.name)).toEqual(['old.iso', 'old-film.mkv'])
+    expect(forgotten.total).toBe(9 * MB)
   })
 })

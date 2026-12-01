@@ -128,7 +128,8 @@
       "SCAN_RUNNING": "Attendez la fin de l'analyse avant de supprimer.",
       "CHANGED": "{{name}} a changé depuis l'analyse. Relancez une analyse avant de supprimer.",
       "FAILED": "Impossible de supprimer {{name}}. {{message}}"
-    }
+    },
+    "manyItems": "{{count}} éléments"
   },
   "menu": {
     "open": "Zoomer",
@@ -287,6 +288,10 @@
         "name": "Corbeille",
         "desc": "Éléments déjà supprimés ; la vider libère l'espace."
       }
+    },
+    "forgotten": {
+      "title": "Gros fichiers oubliés",
+      "subtitle": "Fichiers de plus de {{size}} non modifiés depuis plus de {{days}} jours (dossiers système et programmes exclus)."
     }
   },
   "categories": {
@@ -319,5 +324,13 @@
       "system": "Windows, pilotes, fichier d'échange, hibernation.",
       "other": "Fichiers non classés."
     }
+  },
+  "cleanup": {
+    "title": "Nettoyer les caches sûrs",
+    "button": "Nettoyer les caches sûrs ({{size}})",
+    "body": "Ces caches sont recréés automatiquement par vos applications. Fermez vos navigateurs et programmes avant pour un meilleur résultat.",
+    "permanent": "Supprimer définitivement au lieu d'utiliser la corbeille (plus rapide pour les gros caches, irréversible)",
+    "confirm": "Nettoyer maintenant",
+    "done": "{{size}} libérés. {{failed}} élément(s) n'ont pas pu être supprimés (en cours d'utilisation)."
   }
 }

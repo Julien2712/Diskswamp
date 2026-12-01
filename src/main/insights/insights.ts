@@ -1,5 +1,5 @@
 import { join, sep } from 'node:path'
-import type { CacheInsight, DownloadsInsight, InsightItem, InsightsResult } from '@shared/insights'
+import type { CacheInsight, DownloadsInsight, ForgottenInsight, InsightItem, InsightsResult } from '@shared/insights'
 import type { DirNode, TreeStore } from '../scanner/tree-store'
 import { CACHE_CATALOG, DEV_FOLDER_NAMES, expandTemplate, type ExpandContext } from './caches-catalog'
 
@@ -10,9 +10,14 @@ export interface InsightsOptions extends ExpandContext {
   oldDownloadDays: number
   topFiles: number
   topFolders: number
+  /** Files at least this big, untouched for `forgottenDays`, are reported as forgotten. */
+  forgottenMinBytes: number
+  forgottenDays: number
 }
 
-export const DEFAULT_LIMITS = { oldDownloadDays: 180, topFiles: 50, topFolders: 30 }
+export const DEFAULT_LIMITS = {
+  oldDownloadDays: 180, topFiles: 50, topFolders: 30, forgottenMinBytes: 100 * 1024 * 1024, forgottenDays: 365
+}
 const DAY_MS = 86_400_000
 const MIN_FOLDER_BYTES = 1024 * 1024
 
@@ -155,6 +160,44 @@ export function findOldDownloads(store: TreeStore, options: InsightsOptions): Do
   }
 }
 
+/** Places where a big, old file is not "forgotten" but part of the system or of an installed program. */
+const NOT_USER_CONTENT = [
+  /\/windows(\/|$)/, /\/program files( \(x86\))?(\/|$)/, /\/programdata(\/|$)/, /\/appdata(\/|$)/, /\/steamapps(\/|$)/,
+  /\/\$recycle\.bin(\/|$)/, /\/system volume information(\/|$)/, /\/node_modules(\/|$)/, /\/\.git(\/|$)/,
+  /^\/(usr|var|opt|snap|lib|lib64|bin|sbin|boot|etc|proc|sys|system|library|applications)(\/|$)/
+]
+const SYSTEM_FILE_NAMES = new Set(['pagefile.sys', 'hiberfil.sys', 'swapfile.sys'])
+
+export function isUserContent(path: string, name: string): boolean {
+  if (SYSTEM_FILE_NAMES.has(name.toLowerCase())) return false
+  const normalized = path.replace(/\\/g, '/').replace(/^[a-z]:/i, '').toLowerCase()
+  return !NOT_USER_CONTENT.some((pattern) => pattern.test(normalized))
+}
+
+export function findForgottenFiles(store: TreeStore, options: InsightsOptions): ForgottenInsight {
+  const limit = options.now - options.forgottenDays * DAY_MS
+  const found: InsightItem[] = []
+  const stack = [store.rootId]
+  while (stack.length > 0) {
+    const node = store.nodes[stack.pop() as number]
+    if (!node || node.removed) continue
+    for (const file of node.bigFiles) {
+      if (file.size < options.forgottenMinBytes || file.mtimeMs <= 0 || file.mtimeMs >= limit) continue
+      const path = join(store.getPath(node.id), file.name)
+      if (!isUserContent(path, file.name)) continue
+      found.push({ path, name: file.name, kind: 'file', size: file.size, items: 1, mtimeMs: file.mtimeMs })
+    }
+    stack.push(...node.childIds)
+  }
+  found.sort((a, b) => b.size - a.size)
+  return {
+    thresholdDays: options.forgottenDays,
+    minBytes: options.forgottenMinBytes,
+    files: found.slice(0, options.topFiles),
+    total: found.reduce((s, f) => s + f.size, 0)
+  }
+}
+
 export function computeInsights(store: TreeStore, options: InsightsOptions): InsightsResult {
   const caches = findCaches(store, options)
   const dev = findDevFolders(store, options.topFolders)
@@ -169,6 +212,7 @@ export function computeInsights(store: TreeStore, options: InsightsOptions): Ins
     cachesTotal: caches.reduce((s, c) => s + c.size, 0),
     devFolders: dev.items,
     devFoldersTotal: dev.total,
-    downloads: findOldDownloads(store, options)
+    downloads: findOldDownloads(store, options),
+    forgotten: findForgottenFiles(store, options)
   }
 }

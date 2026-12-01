@@ -128,7 +128,8 @@
       "SCAN_RUNNING": "Wait for the scan to finish before deleting.",
       "CHANGED": "{{name}} changed since the scan. Run a new scan before deleting.",
       "FAILED": "Could not delete {{name}}. {{message}}"
-    }
+    },
+    "manyItems": "{{count}} items"
   },
   "menu": {
     "open": "Zoom in",
@@ -287,6 +288,10 @@
         "name": "Trash",
         "desc": "Items already deleted; emptying it frees the space."
       }
+    },
+    "forgotten": {
+      "title": "Forgotten big files",
+      "subtitle": "Files over {{size}} not modified for more than {{days}} days (system and program folders excluded)."
     }
   },
   "categories": {
@@ -319,5 +324,13 @@
       "system": "Windows, drivers, page file, hibernation.",
       "other": "Files we could not classify."
     }
+  },
+  "cleanup": {
+    "title": "Clean safe caches",
+    "button": "Clean safe caches ({{size}})",
+    "body": "These caches are rebuilt automatically by your apps. Close your browsers and programs first for the best result.",
+    "permanent": "Delete permanently instead of using the recycle bin (faster for big caches, cannot be undone)",
+    "confirm": "Clean now",
+    "done": "{{size}} freed. {{failed}} item(s) could not be removed (in use)."
   }
 }

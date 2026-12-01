@@ -5,6 +5,7 @@ import type { InsightItem, InsightsResult } from '@shared/insights'
 import type { StartScanResult } from '@shared/scan'
 import { useScan } from '../hooks/ScanContext'
 import { useDeleteFlow } from '../hooks/useDeleteFlow'
+import { CleanupDialog } from '../components/CleanupDialog'
 import { BoxIcon, BroomIcon, CodeIcon, DownloadIcon } from '../components/Icons'
 import { formatAge, formatBytes } from '../lib/format'
 
@@ -28,6 +29,7 @@ function InsightsContent({ scan }: { scan: StartScanResult }) {
   const [data, setData] = useState<InsightsResult | null>(null)
   const [failed, setFailed] = useState(false)
   const [now] = useState(() => Date.now())
+  const [cleanOpen, setCleanOpen] = useState(false)
   const locale = i18n.language
   const flow = useDeleteFlow(scan.scanId)
 
@@ -45,6 +47,8 @@ function InsightsContent({ scan }: { scan: StartScanResult }) {
   if (failed) return <p className="text-danger">{t('insights.error')}</p>
   if (!data) return <p className="text-muted">{t('explorer.loading')}</p>
 
+  const safeCaches = data.caches.filter((c) => c.risk === 'safe' && c.size > 0)
+  const safeTotal = safeCaches.reduce((n, c) => n + c.size, 0)
   const reclaimable = data.cachesTotal + data.devFoldersTotal + data.downloads.oldTotalSize
 
   const itemRow = (item: InsightItem, extra?: ReactNode): ReactNode => (
@@ -96,6 +100,11 @@ function InsightsContent({ scan }: { scan: StartScanResult }) {
         <p className="mt-1 text-sm text-muted" data-testid="insights-reclaimable">
           {t('insights.reclaimable', { size: formatBytes(reclaimable, locale) })}
         </p>
+        {safeCaches.length > 0 && (
+          <button type="button" className="btn btn-primary mt-4" onClick={() => setCleanOpen(true)} data-testid="cleanup-open">
+            <BroomIcon /> {t('cleanup.button', { size: formatBytes(safeTotal, locale) })}
+          </button>
+        )}
         <div className="mt-5 grid gap-3 sm:grid-cols-3">
           {[
             { icon: <BroomIcon />, label: t('insights.caches.title'), value: data.cachesTotal },
@@ -143,12 +152,16 @@ function InsightsContent({ scan }: { scan: StartScanResult }) {
 
       {section('files', t('insights.files.title'), t('insights.files.subtitle'), null, data.biggestFiles,
         (i) => itemRow(i, i.mtimeMs ? <span className="w-24 shrink-0 text-right text-xs text-muted">{formatAge(i.mtimeMs, now, locale)}</span> : null))}
+      {section('forgotten', t('insights.forgotten.title'), t('insights.forgotten.subtitle', { size: formatBytes(data.forgotten.minBytes, locale), days: data.forgotten.thresholdDays }),
+        data.forgotten.total, data.forgotten.files,
+        (i) => itemRow(i, i.mtimeMs ? <span className="w-24 shrink-0 text-right text-xs text-muted">{formatAge(i.mtimeMs, now, locale)}</span> : null))}
       {section('folders', t('insights.folders.title'), t('insights.folders.subtitle'), null, data.heaviestFolders, (i) => itemRow(i))}
       {section('dev', t('insights.dev.title'), t('insights.dev.subtitle'), data.devFoldersTotal, data.devFolders, (i) => itemRow(i))}
       {section('downloads', t('insights.downloads.title'), t('insights.downloads.subtitle', { days: data.downloads.thresholdDays }),
         data.downloads.oldTotalSize, data.downloads.oldFiles,
         (i) => itemRow(i, i.mtimeMs ? <span className="w-24 shrink-0 text-right text-xs text-muted">{formatAge(i.mtimeMs, now, locale)}</span> : null))}
       {flow.dialog}
+      {cleanOpen && <CleanupDialog scanId={scan.scanId} caches={safeCaches} onClose={() => setCleanOpen(false)} />}
     </section>
   )
 }
