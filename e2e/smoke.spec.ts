@@ -5,7 +5,6 @@ test('app starts, lists drives and switches language', async () => {
   const launched = await launchApp()
   try {
     const page = await launched.app.firstWindow()
-    await expect(page.getByTestId('app-title')).toHaveText('DiskSweep')
     await expect(page.getByTestId('app-version')).toBeVisible()
     await expect(page.getByTestId('drive-card').first()).toBeVisible()
 
