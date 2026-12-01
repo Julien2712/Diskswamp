@@ -59,12 +59,21 @@
     "treeLabel": "Folders sorted by size",
     "loading": "Loading…",
     "more": "{{count}} more items not shown",
-    "smallFiles": "{{count}} small files",
     "items_one": "{{count}} file",
     "items_other": "{{count}} files",
     "scanning": "· scanning, sizes update live",
     "partial": "· partial result (scan cancelled)",
     "empty": "Nothing found in this location.",
-    "scanDetails": "Scan details"
+    "scanDetails": "Scan details",
+    "view": {
+      "list": "List",
+      "treemap": "Treemap"
+    },
+    "viewLabel": "View",
+    "up": "Up",
+    "others": "Other items",
+    "treemapLabel": "Treemap: each rectangle is a folder or file, sized by disk usage. Click a folder to zoom in.",
+    "smallFiles_one": "{{count}} small file",
+    "smallFiles_other": "{{count}} small files"
   }
 }

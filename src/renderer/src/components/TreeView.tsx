@@ -12,6 +12,8 @@ interface TreeViewProps {
   onToggle: (nodeId: number) => void
   onExpand: (nodeId: number) => void
   onCollapse: (nodeId: number) => void
+  /** Called when the selection moves onto a folder. */
+  onSelectDir?: (entry: TreeEntry) => void
 }
 
 const BAR_COLOR: Record<TreeEntry['kind'], string> = {
@@ -20,7 +22,7 @@ const BAR_COLOR: Record<TreeEntry['kind'], string> = {
   small: 'bg-slate-400'
 }
 
-export function TreeView({ rows, onToggle, onExpand, onCollapse }: TreeViewProps) {
+export function TreeView({ rows, onToggle, onExpand, onCollapse, onSelectDir }: TreeViewProps) {
   const { t, i18n } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
   const [scrollTop, setScrollTop] = useState(0)
@@ -41,17 +43,26 @@ export function TreeView({ rows, onToggle, onExpand, onCollapse }: TreeViewProps
   const range = visibleRange(scrollTop, viewport, ROW_HEIGHT, rows.length)
   const pct = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 })
 
+  const select = useCallback(
+    (index: number) => {
+      setActive(index)
+      const row = rows[index]
+      if (row?.type === 'entry' && row.entry.kind === 'dir' && row.entry.nodeId !== null) onSelectDir?.(row.entry)
+    },
+    [rows, onSelectDir]
+  )
+
   const moveTo = useCallback(
     (index: number) => {
       const clamped = Math.min(Math.max(0, index), rows.length - 1)
-      setActive(clamped)
+      select(clamped)
       const el = containerRef.current
       if (!el) return
       const top = clamped * ROW_HEIGHT
       if (top < el.scrollTop) el.scrollTop = top
       else if (top + ROW_HEIGHT > el.scrollTop + el.clientHeight) el.scrollTop = top + ROW_HEIGHT - el.clientHeight
     },
-    [rows.length]
+    [rows.length, select]
   )
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
@@ -145,7 +156,7 @@ export function TreeView({ rows, onToggle, onExpand, onCollapse }: TreeViewProps
               {...(expandable ? { 'aria-expanded': row.expanded } : {})}
               style={style}
               onClick={() => {
-                setActive(index)
+                select(index)
                 if (expandable && entry.nodeId !== null) onToggle(entry.nodeId)
               }}
               className={`flex cursor-default items-center gap-2 pr-3 text-sm ${

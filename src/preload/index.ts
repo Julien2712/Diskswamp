@@ -16,6 +16,7 @@ const api: DiskSweepApi = {
   startScan: (rootPath) => ipcRenderer.invoke(IPC.scanStart, rootPath),
   cancelScan: () => ipcRenderer.invoke(IPC.scanCancel),
   getChildren: (request) => ipcRenderer.invoke(IPC.scanChildren, request),
+  getNodePath: (request) => ipcRenderer.invoke(IPC.scanNodePath, request),
   onScanProgress: (callback) => subscribe<ScanProgress>(IPC.scanProgress, callback),
   onScanDone: (callback) => subscribe<ScanSummary>(IPC.scanDone, callback),
   relaunchAsAdmin: () => ipcRenderer.invoke(IPC.relaunchAsAdmin)

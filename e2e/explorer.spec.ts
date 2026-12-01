@@ -1,7 +1,9 @@
-import { _electron as electron, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { launchApp } from './launch'
 
 test('explorer shows folders sorted by size, expands them and supports the keyboard', async () => {
-  const app = await electron.launch({ args: process.env['CI'] ? ['.', '--no-sandbox'] : ['.'] })
+  const launched = await launchApp()
+  const app = launched.app
   try {
     const page = await app.firstWindow()
     await page.getByTestId('scan-button').first().click()
@@ -34,6 +36,41 @@ test('explorer shows folders sorted by size, expands them and supports the keybo
     await page.goto(page.url().split('#')[0] + '#/scan')
     if (await cancel.isVisible()) await cancel.click()
   } finally {
-    await app.close()
+    await launched.close()
+  }
+})
+
+test('treemap shows tooltips and zooms into a folder with a breadcrumb', async () => {
+  const launched = await launchApp()
+  const app = launched.app
+  try {
+    const page = await app.firstWindow()
+    await page.getByTestId('scan-button').first().click()
+    await expect(page.getByTestId('scan-files')).not.toHaveText('0', { timeout: 20_000 })
+    await page.getByTestId('open-explorer').click()
+    await page.getByTestId('view-treemap').click()
+
+    const map = page.getByTestId('treemap')
+    await expect(map.locator('canvas')).toBeVisible()
+    const box = await map.boundingBox()
+    expect(box).not.toBeNull()
+    // The largest folder is laid out first, in the top-left corner.
+    const x = (box?.x ?? 0) + 40
+    const y = (box?.y ?? 0) + 40
+    await page.mouse.move(x, y)
+    await expect(page.getByTestId('treemap-tooltip')).toBeVisible({ timeout: 10_000 })
+
+    await page.mouse.click(x, y)
+    await expect(page.getByTestId('breadcrumb').locator('span').first()).toBeVisible()
+    const up = page.getByTestId('treemap-up')
+    if (await up.isEnabled()) {
+      await up.click()
+      await expect(up).toBeDisabled()
+    }
+    const cancel = page.getByRole('button', { name: /cancel|annuler/i })
+    await page.goto(page.url().split('#')[0] + '#/scan')
+    if (await cancel.isVisible()) await cancel.click()
+  } finally {
+    await launched.close()
   }
 })

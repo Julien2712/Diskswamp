@@ -1,9 +1,9 @@
-import { _electron as electron, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { launchApp } from './launch'
 
 test('app starts, renders the home page and switches language', async () => {
-  const app = await electron.launch({
-    args: process.env['CI'] ? ['.', '--no-sandbox'] : ['.']
-  })
+  const launched = await launchApp()
+  const app = launched.app
   try {
     const page = await app.firstWindow()
     await expect(page.getByTestId('app-title')).toHaveText('DiskSweep')
@@ -16,6 +16,6 @@ test('app starts, renders the home page and switches language', async () => {
     await page.getByTestId('language-select').selectOption('en')
     await expect(page.getByTestId('home-title')).toHaveText('Your drives')
   } finally {
-    await app.close()
+    await launched.close()
   }
 })

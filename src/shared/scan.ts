@@ -76,3 +76,13 @@ export interface StartScanResult {
   rootNodeId: number
   rootPath: string
 }
+
+export interface PathSegment {
+  nodeId: number
+  name: string
+}
+
+export interface NodePathRequest {
+  scanId: number
+  nodeId: number
+}

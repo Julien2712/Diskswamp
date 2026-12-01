@@ -1,4 +1,6 @@
-import type { ChildrenRequest, ChildrenResult, ScanProgress, ScanSummary, StartScanResult } from './scan'
+import type {
+  ChildrenRequest, ChildrenResult, NodePathRequest, PathSegment, ScanProgress, ScanSummary, StartScanResult
+} from './scan'
 import type { DriveInfo } from './types'
 
 /** IPC channel names shared by main, preload and renderer. */
@@ -8,6 +10,7 @@ export const IPC = {
   scanStart: 'scan:start',
   scanCancel: 'scan:cancel',
   scanChildren: 'scan:children',
+  scanNodePath: 'scan:node-path',
   scanProgress: 'scan:progress',
   scanDone: 'scan:done',
   relaunchAsAdmin: 'app:relaunch-admin'
@@ -27,6 +30,8 @@ export interface DiskSweepApi {
   startScan(rootPath: string): Promise<StartScanResult>
   cancelScan(): Promise<void>
   getChildren(request: ChildrenRequest): Promise<ChildrenResult>
+  /** Folders from the scan root down to `nodeId` (inclusive). */
+  getNodePath(request: NodePathRequest): Promise<PathSegment[]>
   /** Subscribe to live progress; returns an unsubscribe function. */
   onScanProgress(callback: (progress: ScanProgress) => void): () => void
   onScanDone(callback: (summary: ScanSummary) => void): () => void

@@ -9,6 +9,8 @@ export interface UseTree {
   expanded: ReadonlySet<number>
   toggle: (nodeId: number) => void
   collapse: (nodeId: number) => void
+  /** Expands every folder of a root-to-folder path so the list shows where the treemap is zoomed. */
+  expandPath: (nodeIds: number[]) => void
   expand: (nodeId: number) => void
   refresh: () => void
 }
@@ -75,6 +77,17 @@ export function useTree(scanId: number, rootId: number, running: boolean): UseTr
     [load]
   )
 
+  const expandPath = useCallback(
+    (nodeIds: number[]) => {
+      setExpanded((prev) => {
+        if (nodeIds.every((id) => prev.has(id))) return prev
+        return new Set([...prev, ...nodeIds])
+      })
+      void load(nodeIds)
+    },
+    [load]
+  )
+
   const collapse = useCallback((nodeId: number) => {
     setExpanded((prev) => {
       if (!prev.has(nodeId)) return prev
@@ -91,5 +104,5 @@ export function useTree(scanId: number, rootId: number, running: boolean): UseTr
 
   const refresh = useCallback(() => void load([...expandedRef.current]), [load])
 
-  return { children, expanded, toggle, collapse, expand, refresh }
+  return { children, expanded, toggle, collapse, expand, expandPath, refresh }
 }

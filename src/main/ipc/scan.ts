@@ -1,7 +1,7 @@
 import { cpus } from 'node:os'
 import { ipcMain, type BrowserWindow } from 'electron'
 import { IPC } from '@shared/ipc'
-import type { ChildrenRequest, ChildrenResult, StartScanResult } from '@shared/scan'
+import type { ChildrenRequest, ChildrenResult, NodePathRequest, PathSegment, StartScanResult } from '@shared/scan'
 import { chooseConcurrency } from '../scanner/concurrency'
 import { createMftRunner } from '../scanner/mft/mft-runner'
 import { WorkerExecutor } from '../scanner/executor'
@@ -48,5 +48,16 @@ export function registerScanIpc(
     if (!current || current.scanId !== request.scanId) return { entries: [], totalEntries: 0, nodeSize: 0 }
     const { entries, total, nodeSize } = current.store.getChildren(request.nodeId, request.limit)
     return { entries, totalEntries: total, nodeSize }
+  })
+
+  ipcMain.handle(IPC.scanNodePath, (_event, request: NodePathRequest): PathSegment[] => {
+    if (!current || current.scanId !== request.scanId) return []
+    const chain: PathSegment[] = []
+    let node = current.store.getNode(request.nodeId)
+    while (node) {
+      chain.push({ nodeId: node.id, name: node.name })
+      node = node.parent >= 0 ? current.store.getNode(node.parent) : undefined
+    }
+    return chain.reverse()
   })
 }

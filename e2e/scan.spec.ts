@@ -1,7 +1,9 @@
-import { _electron as electron, expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { launchApp } from './launch'
 
 test('scans a drive with live progress, then cancels or finishes', async () => {
-  const app = await electron.launch({ args: process.env['CI'] ? ['.', '--no-sandbox'] : ['.'] })
+  const launched = await launchApp()
+  const app = launched.app
   try {
     const page = await app.firstWindow()
     await page.getByTestId('scan-button').first().click()
@@ -14,6 +16,6 @@ test('scans a drive with live progress, then cancels or finishes', async () => {
     if (await cancel.isVisible()) await cancel.click()
     await expect(page.getByTestId('scan-status')).toBeVisible({ timeout: 15_000 })
   } finally {
-    await app.close()
+    await launched.close()
   }
 })

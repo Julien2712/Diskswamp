@@ -59,12 +59,21 @@
     "treeLabel": "Dossiers triés par taille",
     "loading": "Chargement…",
     "more": "{{count}} éléments de plus non affichés",
-    "smallFiles": "{{count}} petits fichiers",
     "items_one": "{{count}} fichier",
     "items_other": "{{count}} fichiers",
     "scanning": "· analyse en cours, tailles mises à jour en direct",
     "partial": "· résultat partiel (analyse annulée)",
     "empty": "Rien trouvé à cet emplacement.",
-    "scanDetails": "Détails de l'analyse"
+    "scanDetails": "Détails de l'analyse",
+    "view": {
+      "list": "Liste",
+      "treemap": "Treemap"
+    },
+    "viewLabel": "Affichage",
+    "up": "Dossier parent",
+    "others": "Autres éléments",
+    "treemapLabel": "Treemap : chaque rectangle est un dossier ou un fichier, proportionnel à l'espace utilisé. Cliquez sur un dossier pour zoomer.",
+    "smallFiles_one": "{{count}} petit fichier",
+    "smallFiles_other": "{{count}} petits fichiers"
   }
 }
