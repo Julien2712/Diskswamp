@@ -18,3 +18,12 @@ export function usedPercent(usedBytes: number, totalBytes: number): number {
   if (totalBytes <= 0) return 0
   return Math.min(100, Math.max(0, (usedBytes / totalBytes) * 100))
 }
+
+/** "3 months ago" style age of a timestamp, in the given locale. */
+export function formatAge(mtimeMs: number, now: number, locale = 'en'): string {
+  const days = Math.max(0, Math.round((now - mtimeMs) / 86_400_000))
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+  if (days < 30) return rtf.format(-days, 'day')
+  if (days < 365) return rtf.format(-Math.round(days / 30), 'month')
+  return rtf.format(-Math.round(days / 365), 'year')
+}

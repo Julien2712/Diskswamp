@@ -14,7 +14,13 @@
     "version": "Version {{version}} sur {{platform}}"
   },
   "settings": {
-    "language": "Langue"
+    "language": "Langue",
+    "theme": "Thème",
+    "themes": {
+      "light": "Clair",
+      "system": "Système",
+      "dark": "Sombre"
+    }
   },
   "drives": {
     "loading": "Détection des disques…",
@@ -24,7 +30,8 @@
     "usage": "{{percent}} % utilisé",
     "usedOfTotal": "{{used}} utilisés sur {{total}}",
     "free": "{{free}} libres",
-    "scan": "Analyser"
+    "scan": "Analyser",
+    "pickFolder": "Analyser un dossier…"
   },
   "scan": {
     "title": "Analyse de {{path}}",
@@ -52,6 +59,210 @@
       "button": "Redémarrer en administrateur",
       "refused": "La demande a été annulée ou n'est pas disponible."
     },
-    "fastError": "Le mode rapide a échoué, l'analyse standard a été utilisée ({{message}})."
+    "fastError": "Le mode rapide a échoué, l'analyse standard a été utilisée ({{message}}).",
+    "openExplorer": "Ouvrir l'explorateur",
+    "running": "Analyse en cours…"
+  },
+  "explorer": {
+    "treeLabel": "Dossiers triés par taille",
+    "loading": "Chargement…",
+    "more": "{{count}} éléments de plus non affichés",
+    "items_one": "{{count}} fichier",
+    "items_other": "{{count}} fichiers",
+    "scanning": "· analyse en cours, tailles mises à jour en direct",
+    "partial": "· résultat partiel (analyse annulée)",
+    "empty": "Rien trouvé à cet emplacement.",
+    "scanDetails": "Détails de l'analyse",
+    "view": {
+      "list": "Liste",
+      "treemap": "Treemap"
+    },
+    "viewLabel": "Affichage",
+    "up": "Dossier parent",
+    "others": "Autres éléments",
+    "treemapLabel": "Treemap : chaque rectangle est un dossier ou un fichier, proportionnel à l'espace utilisé. Cliquez sur un dossier pour zoomer.",
+    "smallFiles_one": "{{count}} petit fichier",
+    "smallFiles_other": "{{count}} petits fichiers",
+    "waiting": "Lecture du disque, les résultats s'affichent dès qu'ils sont prêts… ({{count}} fichiers pour l'instant)"
+  },
+  "delete": {
+    "trashTitle": "Mettre à la corbeille ?",
+    "permanentTitle": "Supprimer définitivement ?",
+    "trashBody": "Cela libère {{size}}. Vous pourrez le restaurer depuis la Corbeille.",
+    "permanentBody": "Cela libère {{size}} immédiatement et ne peut pas être annulé.",
+    "understand": "Je comprends que cet élément sera supprimé définitivement.",
+    "cancel": "Annuler",
+    "working": "En cours…",
+    "trashConfirm": "Mettre à la corbeille",
+    "permanentConfirm": "Supprimer définitivement",
+    "waitScan": "Attendez la fin de l'analyse avant de supprimer.",
+    "successTrash": "{{name}} mis à la corbeille — {{size}} libérés.",
+    "successPermanent": "{{name}} supprimé — {{size}} libérés.",
+    "errors": {
+      "NOT_IN_SCAN": "{{name}} est introuvable dans le résultat de l'analyse. Relancez une analyse.",
+      "PROTECTED": "{{name}} est un dossier système ou personnel protégé : DiskSweep ne peut pas le supprimer.",
+      "SCAN_RUNNING": "Attendez la fin de l'analyse avant de supprimer.",
+      "CHANGED": "{{name}} a changé depuis l'analyse. Relancez une analyse avant de supprimer.",
+      "FAILED": "Impossible de supprimer {{name}}. {{message}}"
+    }
+  },
+  "menu": {
+    "open": "Zoomer",
+    "reveal": "Afficher dans l'explorateur de fichiers",
+    "copyPath": "Copier le chemin",
+    "copied": "Chemin copié.",
+    "trash": "Mettre à la corbeille",
+    "permanent": "Supprimer définitivement…"
+  },
+  "insights": {
+    "waiting": "Les suggestions sont disponibles une fois le scan terminé.",
+    "error": "Impossible de calculer les suggestions.",
+    "title": "Où passe votre espace ?",
+    "reclaimable": "Environ {{size}} récupérables dans les caches, dossiers de développement et anciens téléchargements.",
+    "nothing": "Rien trouvé.",
+    "risk": {
+      "safe": "sûr",
+      "caution": "à retélécharger"
+    },
+    "files": {
+      "title": "Plus gros fichiers",
+      "subtitle": "Les plus gros fichiers individuels trouvés."
+    },
+    "folders": {
+      "title": "Dossiers les plus lourds",
+      "subtitle": "Dossiers contenant le plus de données directement."
+    },
+    "dev": {
+      "title": "Dossiers de développement",
+      "subtitle": "node_modules, caches de build… régénérés par vos outils."
+    },
+    "downloads": {
+      "title": "Anciens téléchargements",
+      "subtitle": "Gros fichiers de Téléchargements non touchés depuis plus de {{days}} jours."
+    },
+    "caches": {
+      "title": "Caches connus",
+      "subtitle": "Peuvent être supprimés : les applications les recréent.",
+      "userTemp": {
+        "name": "Fichiers temporaires utilisateur",
+        "desc": "Fichiers temporaires laissés par les applications."
+      },
+      "windowsTemp": {
+        "name": "Fichiers temporaires Windows",
+        "desc": "Dossier temporaire du système."
+      },
+      "windowsUpdate": {
+        "name": "Téléchargements Windows Update",
+        "desc": "Paquets de mise à jour déjà installés."
+      },
+      "windowsOld": {
+        "name": "Ancienne installation de Windows",
+        "desc": "Conservée après une mise à jour majeure pour permettre le retour en arrière."
+      },
+      "crashDumps": {
+        "name": "Rapports de plantage",
+        "desc": "Fichiers de diagnostic des programmes qui ont planté."
+      },
+      "inetCache": {
+        "name": "Cache Internet",
+        "desc": "Ancien cache du navigateur et du réseau."
+      },
+      "chrome": {
+        "name": "Cache Chrome",
+        "desc": "Reconstruit au fil de la navigation."
+      },
+      "edge": {
+        "name": "Cache Edge",
+        "desc": "Reconstruit au fil de la navigation."
+      },
+      "brave": {
+        "name": "Cache Brave",
+        "desc": "Reconstruit au fil de la navigation."
+      },
+      "firefox": {
+        "name": "Cache Firefox",
+        "desc": "Reconstruit au fil de la navigation."
+      },
+      "npm": {
+        "name": "Cache npm",
+        "desc": "Les paquets sont retéléchargés au besoin."
+      },
+      "yarn": {
+        "name": "Cache Yarn",
+        "desc": "Les paquets sont retéléchargés au besoin."
+      },
+      "pnpm": {
+        "name": "Stockage pnpm",
+        "desc": "Stockage partagé de paquets ; les projets retéléchargent ce qui manque."
+      },
+      "pip": {
+        "name": "Cache pip",
+        "desc": "Cache des paquets Python."
+      },
+      "gradle": {
+        "name": "Cache Gradle",
+        "desc": "Les dépendances sont retéléchargées au prochain build."
+      },
+      "maven": {
+        "name": "Dépôt Maven",
+        "desc": "Les dépendances sont retéléchargées au prochain build."
+      },
+      "nuget": {
+        "name": "Cache NuGet",
+        "desc": "Les paquets sont restaurés à nouveau au besoin."
+      },
+      "cargo": {
+        "name": "Registre Cargo",
+        "desc": "Les crates sont retéléchargées au besoin."
+      },
+      "huggingface": {
+        "name": "Modèles Hugging Face",
+        "desc": "Les modèles sont retéléchargés à la prochaine utilisation (peut être volumineux)."
+      },
+      "xcodeDerived": {
+        "name": "Xcode DerivedData",
+        "desc": "Produits de compilation, régénérés au build."
+      },
+      "xcodeDevice": {
+        "name": "Support d'appareils Xcode",
+        "desc": "Symboles de débogage, retéléchargés à la connexion d'un appareil."
+      },
+      "vscode": {
+        "name": "Cache VS Code",
+        "desc": "Caches de l'éditeur."
+      },
+      "discord": {
+        "name": "Cache Discord",
+        "desc": "Cache des médias."
+      },
+      "spotify": {
+        "name": "Cache Spotify",
+        "desc": "Cache hors ligne et streaming."
+      },
+      "macCaches": {
+        "name": "Caches utilisateur",
+        "desc": "~/Library/Caches : reconstruit par les applications."
+      },
+      "macLogs": {
+        "name": "Journaux utilisateur",
+        "desc": "Fichiers journaux des applications."
+      },
+      "mailDownloads": {
+        "name": "Pièces jointes Mail",
+        "desc": "Pièces jointes enregistrées localement ; retéléchargeables depuis le serveur."
+      },
+      "linuxCache": {
+        "name": "Cache utilisateur (~/.cache)",
+        "desc": "Reconstruit par les applications au besoin."
+      },
+      "flatpak": {
+        "name": "Caches des applications Flatpak",
+        "desc": "Caches propres à chaque application."
+      },
+      "trash": {
+        "name": "Corbeille",
+        "desc": "Éléments déjà supprimés ; la vider libère l'espace."
+      }
+    }
   }
 }

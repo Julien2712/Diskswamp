@@ -25,8 +25,8 @@ export function Scan() {
   if (!scan && !error) {
     return (
       <section className="mx-auto max-w-3xl space-y-3">
-        <p className="text-slate-500">{t('scan.none')}</p>
-        <Link to="/" className="text-sky-600 underline">{t('scan.back')}</Link>
+        <p className="text-muted">{t('scan.none')}</p>
+        <Link to="/" className="btn">{t('scan.back')}</Link>
       </section>
     )
   }
@@ -37,71 +37,70 @@ export function Scan() {
   const skipped = summary?.skipped ?? progress?.skipped ?? 0
 
   return (
-    <section className="mx-auto max-w-3xl space-y-4" data-testid="scan-page">
-      <h2 className="text-2xl font-semibold">{t('scan.title', { path: scan?.rootPath ?? '' })}</h2>
-      {error && <p role="alert" className="text-red-600">{t('scan.error')}</p>}
+    <section className="mx-auto w-full max-w-3xl space-y-5" data-testid="scan-page">
+      <h2 className="truncate text-3xl font-semibold tracking-tight" title={scan?.rootPath}>{t('scan.title', { path: scan?.rootPath ?? '' })}</h2>
+      {error && <p role="alert" className="text-danger">{t('scan.error')}</p>}
 
-      <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
-        <p className="text-3xl font-semibold" data-testid="scan-bytes">{formatBytes(bytes, i18n.language)}</p>
-        <dl className="mt-3 grid grid-cols-3 gap-3 text-sm">
-          <div><dt className="text-slate-500">{t('scan.files')}</dt><dd data-testid="scan-files">{nf.format(files)}</dd></div>
-          <div><dt className="text-slate-500">{t('scan.folders')}</dt><dd>{nf.format(dirs)}</dd></div>
-          <div><dt className="text-slate-500">{t('scan.skipped')}</dt><dd>{nf.format(skipped)}</dd></div>
+      <div className="card p-6">
+        <p className="text-5xl font-semibold tracking-tight tabular-nums" data-testid="scan-bytes">{formatBytes(bytes, i18n.language)}</p>
+        {running && (
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-panel2" role="progressbar" aria-label={t('scan.running')}>
+            <div className="h-full w-1/3 animate-[slide_1.2s_ease-in-out_infinite] rounded-full bg-accent" />
+          </div>
+        )}
+        <dl className="mt-5 grid grid-cols-3 gap-4">
+          {[
+            { label: t('scan.files'), value: nf.format(files), id: 'scan-files' },
+            { label: t('scan.folders'), value: nf.format(dirs), id: undefined },
+            { label: t('scan.skipped'), value: nf.format(skipped), id: undefined }
+          ].map((stat) => (
+            <div key={stat.label} className="rounded-xl bg-panel2 px-4 py-3">
+              <dt className="text-xs text-muted">{stat.label}</dt>
+              <dd className="text-lg font-semibold tabular-nums" data-testid={stat.id}>{stat.value}</dd>
+            </div>
+          ))}
         </dl>
         {running && progress && (
-          <p className="mt-3 truncate text-xs text-slate-500" title={progress.currentPath}>{progress.currentPath}</p>
+          <p className="mt-4 truncate text-xs text-muted" title={progress.currentPath}>{progress.currentPath}</p>
         )}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         {running && (
-          <button type="button" onClick={cancel} className="rounded bg-red-600 px-3 py-1.5 text-sm text-white">
-            {t('scan.cancel')}
-          </button>
+          <button type="button" onClick={cancel} className="btn btn-danger">{t('scan.cancel')}</button>
         )}
+        <Link to="/explorer" className="btn btn-primary" data-testid="open-explorer">{t('scan.openExplorer')}</Link>
+        <Link to="/" className="btn">{t('scan.back')}</Link>
         {summary && (
-          <p className="text-sm text-slate-600 dark:text-slate-300" data-testid="scan-status">
+          <p className="text-sm text-muted" data-testid="scan-status">
             {t(`scan.status.${summary.status}`, { duration: formatDuration(summary.elapsedMs) })}
           </p>
         )}
-        <Link to="/" className="text-sm text-sky-600 underline">{t('scan.back')}</Link>
       </div>
 
       {summary?.status === 'done' && (
-        <p className="text-sm text-slate-500" data-testid="scan-mode">
-          {t(`scan.mode.${summary.mode}`)}
-        </p>
+        <p className="text-sm text-muted" data-testid="scan-mode">{t(`scan.mode.${summary.mode}`)}</p>
       )}
 
       {summary?.fastUnavailable === 'not-admin' && (
-        <div
-          role="note"
-          className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
-          data-testid="admin-banner"
-        >
-          <p className="font-medium">{t('scan.admin.title')}</p>
-          <p className="mt-1">{t('scan.admin.body')}</p>
-          <button
-            type="button"
-            onClick={relaunch}
-            className="mt-3 rounded bg-amber-600 px-3 py-1.5 text-white hover:bg-amber-700"
-          >
-            {t('scan.admin.button')}
-          </button>
-          {elevationRefused && <p className="mt-2 text-red-700 dark:text-red-300">{t('scan.admin.refused')}</p>}
+        <div role="note" className="rounded-2xl border border-warn/30 bg-warn-soft p-5 text-sm text-warn" data-testid="admin-banner">
+          <p className="font-semibold">{t('scan.admin.title')}</p>
+          <p className="mt-1 text-fg">{t('scan.admin.body')}</p>
+          <button type="button" onClick={relaunch} className="btn btn-primary mt-3">{t('scan.admin.button')}</button>
+          {elevationRefused && <p className="mt-2 text-danger">{t('scan.admin.refused')}</p>}
         </div>
       )}
 
       {summary?.fastUnavailable === 'error' && (
-        <p className="text-xs text-slate-500" data-testid="fast-error">
+        <p className="text-xs text-muted" data-testid="fast-error">
           {t('scan.fastError', { message: summary.fastMessage ?? '' })}
         </p>
       )}
 
       {summary && summary.skippedSample.length > 0 && (
-        <details className="text-sm">
-          <summary className="cursor-pointer">{t('scan.skippedList', { count: summary.skipped })}</summary>
-          <ul className="mt-2 max-h-48 overflow-auto font-mono text-xs">
+        <details className="card p-4 text-sm">
+          <summary className="cursor-pointer font-medium">{t('scan.skippedList', { count: summary.skipped })}</summary>
+          <ul className="mt-2 max-h-48 overflow-auto font-mono text-xs text-muted">
             {summary.skippedSample.map((s) => (
               <li key={s.path}>{s.code} — {s.path}</li>
             ))}

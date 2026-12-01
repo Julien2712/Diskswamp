@@ -9,6 +9,9 @@ export interface ScanState {
   error: boolean
   start: (rootPath: string) => Promise<void>
   cancel: () => void
+  /** Increments when the scanned tree changed under the views (after a deletion). */
+  revision: number
+  bumpRevision: () => void
 }
 
 const ScanContext = createContext<ScanState | null>(null)
@@ -20,6 +23,8 @@ export function ScanProvider({ children }: { children: ReactNode }) {
   const [summary, setSummary] = useState<ScanSummary | null>(null)
   const [running, setRunning] = useState(false)
   const [error, setError] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const bumpRevision = useCallback(() => setRevision((n) => n + 1), [])
 
   useEffect(() => {
     const offProgress = window.api.onScanProgress((p) => {
@@ -53,8 +58,8 @@ export function ScanProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(
-    () => ({ scan, progress, summary, running, error, start, cancel }),
-    [scan, progress, summary, running, error, start, cancel]
+    () => ({ scan, progress, summary, running, error, start, cancel, revision, bumpRevision }),
+    [scan, progress, summary, running, error, start, cancel, revision, bumpRevision]
   )
   return <ScanContext.Provider value={value}>{children}</ScanContext.Provider>
 }

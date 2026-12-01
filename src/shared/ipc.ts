@@ -1,4 +1,8 @@
-import type { ChildrenRequest, ChildrenResult, ScanProgress, ScanSummary, StartScanResult } from './scan'
+import type {
+  ChildrenRequest, ChildrenResult, DeleteRequest, DeleteResult, NodePathRequest, PathRequest, PathSegment,
+  ScanProgress, ScanSummary, StartScanResult
+} from './scan'
+import type { InsightsRequest, InsightsResult } from './insights'
 import type { DriveInfo } from './types'
 
 /** IPC channel names shared by main, preload and renderer. */
@@ -8,9 +12,15 @@ export const IPC = {
   scanStart: 'scan:start',
   scanCancel: 'scan:cancel',
   scanChildren: 'scan:children',
+  scanNodePath: 'scan:node-path',
   scanProgress: 'scan:progress',
   scanDone: 'scan:done',
-  relaunchAsAdmin: 'app:relaunch-admin'
+  relaunchAsAdmin: 'app:relaunch-admin',
+  itemsDelete: 'items:delete',
+  itemReveal: 'items:reveal',
+  copyText: 'clipboard:write',
+  pickFolder: 'dialog:pick-folder',
+  insightsGet: 'insights:get'
 } as const
 
 export interface AppInfo {
@@ -27,9 +37,20 @@ export interface DiskSweepApi {
   startScan(rootPath: string): Promise<StartScanResult>
   cancelScan(): Promise<void>
   getChildren(request: ChildrenRequest): Promise<ChildrenResult>
+  /** Folders from the scan root down to `nodeId` (inclusive). */
+  getNodePath(request: NodePathRequest): Promise<PathSegment[]>
   /** Subscribe to live progress; returns an unsubscribe function. */
   onScanProgress(callback: (progress: ScanProgress) => void): () => void
   onScanDone(callback: (summary: ScanSummary) => void): () => void
+  /** Moves items shown by the scan to the trash (or deletes them for good). One result per item. */
+  deleteItems(request: DeleteRequest): Promise<DeleteResult[]>
+  /** Shows an item in the system file manager. */
+  revealItem(request: PathRequest): Promise<boolean>
+  copyText(text: string): Promise<void>
+  /** Biggest files, caches, developer folders and old downloads found by the current scan. */
+  getInsights(request: InsightsRequest): Promise<InsightsResult>
+  /** Native folder picker; null when cancelled. */
+  pickFolder(): Promise<string | null>
   /** Windows only: restarts the app with administrator rights. Resolves false if refused/unavailable. */
   relaunchAsAdmin(): Promise<boolean>
 }

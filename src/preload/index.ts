@@ -16,9 +16,15 @@ const api: DiskSweepApi = {
   startScan: (rootPath) => ipcRenderer.invoke(IPC.scanStart, rootPath),
   cancelScan: () => ipcRenderer.invoke(IPC.scanCancel),
   getChildren: (request) => ipcRenderer.invoke(IPC.scanChildren, request),
+  getNodePath: (request) => ipcRenderer.invoke(IPC.scanNodePath, request),
   onScanProgress: (callback) => subscribe<ScanProgress>(IPC.scanProgress, callback),
   onScanDone: (callback) => subscribe<ScanSummary>(IPC.scanDone, callback),
-  relaunchAsAdmin: () => ipcRenderer.invoke(IPC.relaunchAsAdmin)
+  relaunchAsAdmin: () => ipcRenderer.invoke(IPC.relaunchAsAdmin),
+  deleteItems: (request) => ipcRenderer.invoke(IPC.itemsDelete, request),
+  revealItem: (request) => ipcRenderer.invoke(IPC.itemReveal, request),
+  copyText: (text) => ipcRenderer.invoke(IPC.copyText, text),
+  pickFolder: () => ipcRenderer.invoke(IPC.pickFolder),
+  getInsights: (request) => ipcRenderer.invoke(IPC.insightsGet, request)
 }
 
 contextBridge.exposeInMainWorld('api', api)

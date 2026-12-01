@@ -6,6 +6,8 @@ import { registerScanIpc } from './ipc/scan'
 import scanWorkerPath from './scanner/scan-worker?modulePath'
 import mftWorkerPath from './scanner/mft/mft-worker?modulePath'
 import { registerElevateIpc } from './ipc/elevate'
+import { registerInsightsIpc } from './ipc/insights'
+import { registerItemsIpc } from './ipc/items'
 
 // Directory stats go through libuv's threadpool: a larger pool keeps many workers busy.
 process.env['UV_THREADPOOL_SIZE'] ??= '32'
@@ -28,6 +30,7 @@ function createWindow(): BrowserWindow {
     show: false,
     title: 'DiskSweep',
     autoHideMenuBar: true,
+    icon: join(__dirname, '../../build/icon.png'),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -62,6 +65,8 @@ function registerIpc(): void {
   registerDrivesIpc()
   registerScanIpc(() => mainWindow, scanWorkerPath, mftWorkerPath)
   registerElevateIpc()
+  registerItemsIpc()
+  registerInsightsIpc()
 }
 
 void app.whenReady().then(() => {
