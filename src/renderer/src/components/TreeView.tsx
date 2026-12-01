@@ -12,8 +12,11 @@ interface TreeViewProps {
   onToggle: (nodeId: number) => void
   onExpand: (nodeId: number) => void
   onCollapse: (nodeId: number) => void
-  /** Called when the selection moves onto a folder. */
-  onSelectDir?: (entry: TreeEntry) => void
+  /** Called whenever the selection moves (null when it lands on a non-item row). */
+  onSelect?: (entry: TreeEntry | null) => void
+  onContextMenu?: (entry: TreeEntry, x: number, y: number) => void
+  /** Delete key (trash) or Shift+Delete (permanent) on the selected item. */
+  onDelete?: (entry: TreeEntry, permanent: boolean) => void
 }
 
 const BAR_COLOR: Record<TreeEntry['kind'], string> = {
@@ -22,7 +25,7 @@ const BAR_COLOR: Record<TreeEntry['kind'], string> = {
   small: 'bg-slate-400'
 }
 
-export function TreeView({ rows, onToggle, onExpand, onCollapse, onSelectDir }: TreeViewProps) {
+export function TreeView({ rows, onToggle, onExpand, onCollapse, onSelect, onContextMenu, onDelete }: TreeViewProps) {
   const { t, i18n } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
   const [scrollTop, setScrollTop] = useState(0)
@@ -47,9 +50,9 @@ export function TreeView({ rows, onToggle, onExpand, onCollapse, onSelectDir }: 
     (index: number) => {
       setActive(index)
       const row = rows[index]
-      if (row?.type === 'entry' && row.entry.kind === 'dir' && row.entry.nodeId !== null) onSelectDir?.(row.entry)
+      onSelect?.(row?.type === 'entry' ? row.entry : null)
     },
-    [rows, onSelectDir]
+    [rows, onSelect]
   )
 
   const moveTo = useCallback(
@@ -97,6 +100,9 @@ export function TreeView({ rows, onToggle, onExpand, onCollapse, onSelectDir }: 
             }
           }
         }
+        break
+      case 'Delete':
+        if (row?.type === 'entry' && row.entry.kind !== 'small') onDelete?.(row.entry, event.shiftKey)
         break
       case 'Enter':
       case ' ':
@@ -155,6 +161,11 @@ export function TreeView({ rows, onToggle, onExpand, onCollapse, onSelectDir }: 
               aria-selected={selected}
               {...(expandable ? { 'aria-expanded': row.expanded } : {})}
               style={style}
+              onContextMenu={(e) => {
+                e.preventDefault()
+                select(index)
+                if (entry.kind !== 'small') onContextMenu?.(entry, e.clientX, e.clientY)
+              }}
               onClick={() => {
                 select(index)
                 if (expandable && entry.nodeId !== null) onToggle(entry.nodeId)

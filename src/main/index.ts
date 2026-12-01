@@ -6,6 +6,7 @@ import { registerScanIpc } from './ipc/scan'
 import scanWorkerPath from './scanner/scan-worker?modulePath'
 import mftWorkerPath from './scanner/mft/mft-worker?modulePath'
 import { registerElevateIpc } from './ipc/elevate'
+import { registerItemsIpc } from './ipc/items'
 
 // Directory stats go through libuv's threadpool: a larger pool keeps many workers busy.
 process.env['UV_THREADPOOL_SIZE'] ??= '32'
@@ -62,6 +63,7 @@ function registerIpc(): void {
   registerDrivesIpc()
   registerScanIpc(() => mainWindow, scanWorkerPath, mftWorkerPath)
   registerElevateIpc()
+  registerItemsIpc()
 }
 
 void app.whenReady().then(() => {

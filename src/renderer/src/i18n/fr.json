@@ -24,7 +24,8 @@
     "usage": "{{percent}} % utilisé",
     "usedOfTotal": "{{used}} utilisés sur {{total}}",
     "free": "{{free}} libres",
-    "scan": "Analyser"
+    "scan": "Analyser",
+    "pickFolder": "Analyser un dossier…"
   },
   "scan": {
     "title": "Analyse de {{path}}",
@@ -75,5 +76,34 @@
     "treemapLabel": "Treemap : chaque rectangle est un dossier ou un fichier, proportionnel à l'espace utilisé. Cliquez sur un dossier pour zoomer.",
     "smallFiles_one": "{{count}} petit fichier",
     "smallFiles_other": "{{count}} petits fichiers"
+  },
+  "delete": {
+    "trashTitle": "Mettre à la corbeille ?",
+    "permanentTitle": "Supprimer définitivement ?",
+    "trashBody": "Cela libère {{size}}. Vous pourrez le restaurer depuis la Corbeille.",
+    "permanentBody": "Cela libère {{size}} immédiatement et ne peut pas être annulé.",
+    "understand": "Je comprends que cet élément sera supprimé définitivement.",
+    "cancel": "Annuler",
+    "working": "En cours…",
+    "trashConfirm": "Mettre à la corbeille",
+    "permanentConfirm": "Supprimer définitivement",
+    "waitScan": "Attendez la fin de l'analyse avant de supprimer.",
+    "successTrash": "{{name}} mis à la corbeille — {{size}} libérés.",
+    "successPermanent": "{{name}} supprimé — {{size}} libérés.",
+    "errors": {
+      "NOT_IN_SCAN": "{{name}} est introuvable dans le résultat de l'analyse. Relancez une analyse.",
+      "PROTECTED": "{{name}} est un dossier système ou personnel protégé : DiskSweep ne peut pas le supprimer.",
+      "SCAN_RUNNING": "Attendez la fin de l'analyse avant de supprimer.",
+      "CHANGED": "{{name}} a changé depuis l'analyse. Relancez une analyse avant de supprimer.",
+      "FAILED": "Impossible de supprimer {{name}}. {{message}}"
+    }
+  },
+  "menu": {
+    "open": "Zoomer",
+    "reveal": "Afficher dans l'explorateur de fichiers",
+    "copyPath": "Copier le chemin",
+    "copied": "Chemin copié.",
+    "trash": "Mettre à la corbeille",
+    "permanent": "Supprimer définitivement…"
   }
 }

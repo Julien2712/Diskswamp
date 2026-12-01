@@ -86,3 +86,25 @@ export interface NodePathRequest {
   scanId: number
   nodeId: number
 }
+
+export type DeleteErrorCode = 'NOT_IN_SCAN' | 'PROTECTED' | 'SCAN_RUNNING' | 'CHANGED' | 'FAILED'
+
+export interface DeleteRequest {
+  scanId: number
+  paths: string[]
+  /** false (default) = recycle bin / trash, true = irreversible. */
+  permanent: boolean
+}
+
+export interface DeleteResult {
+  path: string
+  ok: boolean
+  freedBytes: number
+  freedFiles: number
+  error?: { code: DeleteErrorCode; message?: string }
+}
+
+export interface PathRequest {
+  scanId: number
+  path: string
+}

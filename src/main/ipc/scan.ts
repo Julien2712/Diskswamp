@@ -9,6 +9,12 @@ import { ScanManager, type ActiveScan } from '../scanner/scan-manager'
 
 /** The scan whose tree is currently browsable. Starting a new scan replaces it. */
 let current: ActiveScan | null = null
+let currentRunning = false
+
+/** True while the current scan has not finished (its tree is still incomplete). */
+export function isScanRunning(): boolean {
+  return currentRunning
+}
 
 export function getCurrentScan(): ActiveScan | null {
   return current
@@ -36,7 +42,11 @@ export function registerScanIpc(
     current?.cancel()
     const scan = manager.start(rootPath)
     current = scan
-    void scan.done.then((summary) => send(IPC.scanDone, summary))
+    currentRunning = true
+    void scan.done.then((summary) => {
+      if (current === scan) currentRunning = false
+      send(IPC.scanDone, summary)
+    })
     return { scanId: scan.scanId, rootNodeId: scan.store.rootId, rootPath }
   })
 

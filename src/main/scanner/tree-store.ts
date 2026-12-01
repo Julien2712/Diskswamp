@@ -1,4 +1,4 @@
-import { join } from 'node:path'
+import { join, relative, isAbsolute, sep } from 'node:path'
 import type { TreeEntry } from '@shared/scan'
 import type { BigFile, DirResult } from './types'
 
@@ -26,6 +26,12 @@ export interface TopFile {
   size: number
   mtimeMs: number
 }
+
+/** What a path of the scan points to. */
+export type ResolvedItem =
+  | { kind: 'root'; nodeId: number }
+  | { kind: 'dir'; nodeId: number; parentId: number; size: number; files: number }
+  | { kind: 'file'; parentId: number; name: string; size: number }
 
 /** Keeps the N largest files seen, using a binary min-heap on size. */
 class TopFiles {
@@ -231,6 +237,71 @@ export class TreeStore {
       }
     })
     return { entries, total: items.length, nodeSize: node.size }
+  }
+
+  /**
+   * Finds the folder or big file a path refers to, walking the scanned tree.
+   * Returns null for anything the scan did not report (including small, aggregated files):
+   * deletion is only ever allowed on things the user was shown.
+   */
+  resolve(target: string, caseInsensitive = false): ResolvedItem | null {
+    const rel = relative(this.rootPath, target)
+    if (rel === '') return { kind: 'root', nodeId: this.rootId }
+    if (rel === '..' || rel.startsWith('..' + sep) || isAbsolute(rel)) return null
+    const same = (a: string, b: string): boolean => (caseInsensitive ? a.toLowerCase() === b.toLowerCase() : a === b)
+    const parts = rel.split(sep).filter((p) => p.length > 0)
+    let node = this.nodes[this.rootId]
+    for (let i = 0; node && i < parts.length; i++) {
+      const part = parts[i] as string
+      const last = i === parts.length - 1
+      const child = node.childIds.map((id) => this.nodes[id]).find((c) => c && same(c.name, part))
+      if (child) {
+        if (last) return { kind: 'dir', nodeId: child.id, parentId: node.id, size: child.size, files: child.files }
+        node = child
+        continue
+      }
+      if (last) {
+        const file = node.bigFiles.find((f) => same(f.name, part))
+        if (file) return { kind: 'file', parentId: node.id, name: file.name, size: file.size }
+      }
+      return null
+    }
+    return null
+  }
+
+  private isWithin(nodeId: number, ancestorId: number): boolean {
+    let current = this.nodes[nodeId]
+    while (current) {
+      if (current.id === ancestorId) return true
+      current = current.parent >= 0 ? this.nodes[current.parent] : undefined
+    }
+    return false
+  }
+
+  /** Removes a folder (and everything below it) from the tree and from every ancestor's totals. */
+  removeDir(nodeId: number): { bytes: number; files: number } | null {
+    const node = this.nodes[nodeId]
+    if (!node || node.parent < 0) return null
+    const parent = this.nodes[node.parent]
+    if (!parent) return null
+    const freed = { bytes: node.size, files: node.files }
+    this.top.remove((f) => this.isWithin(f.nodeId, nodeId))
+    parent.childIds = parent.childIds.filter((id) => id !== nodeId)
+    this.propagate(parent, -freed.bytes, -freed.files)
+    return freed
+  }
+
+  /** Removes one big file of a folder and updates the totals up to the root. */
+  removeBigFile(parentId: number, name: string): { bytes: number; files: number } | null {
+    const node = this.nodes[parentId]
+    if (!node) return null
+    const index = node.bigFiles.findIndex((f) => f.name === name)
+    if (index < 0) return null
+    const [file] = node.bigFiles.splice(index, 1)
+    if (!file) return null
+    this.top.remove((f) => f.nodeId === parentId && f.name === name)
+    this.propagate(node, -file.size, -1)
+    return { bytes: file.size, files: 1 }
   }
 
   /** The largest individual files found (above the big-file threshold), with full paths. */

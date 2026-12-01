@@ -1,5 +1,6 @@
 import type {
-  ChildrenRequest, ChildrenResult, NodePathRequest, PathSegment, ScanProgress, ScanSummary, StartScanResult
+  ChildrenRequest, ChildrenResult, DeleteRequest, DeleteResult, NodePathRequest, PathRequest, PathSegment,
+  ScanProgress, ScanSummary, StartScanResult
 } from './scan'
 import type { DriveInfo } from './types'
 
@@ -13,7 +14,11 @@ export const IPC = {
   scanNodePath: 'scan:node-path',
   scanProgress: 'scan:progress',
   scanDone: 'scan:done',
-  relaunchAsAdmin: 'app:relaunch-admin'
+  relaunchAsAdmin: 'app:relaunch-admin',
+  itemsDelete: 'items:delete',
+  itemReveal: 'items:reveal',
+  copyText: 'clipboard:write',
+  pickFolder: 'dialog:pick-folder'
 } as const
 
 export interface AppInfo {
@@ -35,6 +40,13 @@ export interface DiskSweepApi {
   /** Subscribe to live progress; returns an unsubscribe function. */
   onScanProgress(callback: (progress: ScanProgress) => void): () => void
   onScanDone(callback: (summary: ScanSummary) => void): () => void
+  /** Moves items shown by the scan to the trash (or deletes them for good). One result per item. */
+  deleteItems(request: DeleteRequest): Promise<DeleteResult[]>
+  /** Shows an item in the system file manager. */
+  revealItem(request: PathRequest): Promise<boolean>
+  copyText(text: string): Promise<void>
+  /** Native folder picker; null when cancelled. */
+  pickFolder(): Promise<string | null>
   /** Windows only: restarts the app with administrator rights. Resolves false if refused/unavailable. */
   relaunchAsAdmin(): Promise<boolean>
 }

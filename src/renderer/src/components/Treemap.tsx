@@ -14,6 +14,7 @@ interface Cell {
 interface TreemapProps {
   data: ChildrenResult | null
   onOpen: (entry: TreeEntry) => void
+  onContextMenu?: (entry: TreeEntry, x: number, y: number) => void
 }
 
 const GAP = 1.5
@@ -31,7 +32,7 @@ function toCells(data: ChildrenResult, othersLabel: string): { item: Cell; size:
   return cells
 }
 
-export function Treemap({ data, onOpen }: TreemapProps) {
+export function Treemap({ data, onOpen, onContextMenu }: TreemapProps) {
   const { t, i18n } = useTranslation()
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -132,6 +133,11 @@ export function Treemap({ data, onOpen }: TreemapProps) {
         aria-label={t('explorer.treemapLabel')}
         onMouseMove={(e) => setHover(locate(e))}
         onMouseLeave={() => setHover(null)}
+        onContextMenu={(e) => {
+          e.preventDefault()
+          const entry = locate(e)?.cell.item.entry
+          if (entry && entry.kind !== 'small') onContextMenu?.(entry, e.clientX, e.clientY)
+        }}
         onClick={(e) => {
           const hit = locate(e)
           const entry = hit?.cell.item.entry

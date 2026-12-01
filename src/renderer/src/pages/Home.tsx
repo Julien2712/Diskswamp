@@ -34,6 +34,22 @@ export function Home() {
         <h2 className="text-2xl font-semibold" data-testid="home-title">
           {t('home.title')}
         </h2>
+        <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            void window.api.pickFolder().then((path) => {
+              if (path) {
+                void start(path)
+                void navigate('/scan')
+              }
+            })
+          }}
+          className="rounded bg-sky-600 px-3 py-1 text-sm text-white hover:bg-sky-700"
+          data-testid="pick-folder"
+        >
+          {t('drives.pickFolder')}
+        </button>
         <button
           type="button"
           onClick={refresh}
@@ -41,6 +57,7 @@ export function Home() {
         >
           {t('drives.refresh')}
         </button>
+        </div>
       </div>
       <p className="text-slate-600 dark:text-slate-300">{t('app.tagline')}</p>
 

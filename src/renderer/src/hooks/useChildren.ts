@@ -4,7 +4,13 @@ import type { ChildrenResult } from '@shared/scan'
 const POLL_MS = 1000
 
 /** Contents of one folder, refreshed every second while the scan runs. Remount (key) to reset. */
-export function useChildren(scanId: number, nodeId: number, limit: number, running: boolean): ChildrenResult | null {
+export function useChildren(
+  scanId: number,
+  nodeId: number,
+  limit: number,
+  running: boolean,
+  revision: number
+): ChildrenResult | null {
   const [result, setResult] = useState<{ nodeId: number; data: ChildrenResult } | null>(null)
 
   useEffect(() => {
@@ -24,7 +30,7 @@ export function useChildren(scanId: number, nodeId: number, limit: number, runni
       cancelled = true
       clearInterval(timer)
     }
-  }, [scanId, nodeId, limit, running])
+  }, [scanId, nodeId, limit, running, revision])
 
   // Never show another folder's data while the new one loads.
   return result && result.nodeId === nodeId ? result.data : null
