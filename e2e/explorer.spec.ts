@@ -13,7 +13,7 @@ test('explorer lists folders sorted by size, expands them and supports the keybo
     const rows = page.getByTestId('tree-row')
     await expect(rows.first()).toBeVisible()
     // Largest first: big (6 MB), medium (3 MB), small (1.5 MB), then the 5-byte loose file bucket.
-    const names = await rows.evaluateAll((els) => els.map((el) => el.querySelector('span:nth-child(2)')?.textContent ?? ''))
+    const names = await rows.evaluateAll((els) => els.map((el) => el.querySelector('[data-testid=row-name]')?.textContent ?? ''))
     expect(names.slice(0, 3)).toEqual(['big', 'medium', 'small'])
     await expect(page.getByTestId('explorer-total')).toContainText('10.5')
 

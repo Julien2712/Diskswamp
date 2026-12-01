@@ -5,6 +5,7 @@ import type { InsightItem, InsightsResult } from '@shared/insights'
 import type { StartScanResult } from '@shared/scan'
 import { useScan } from '../hooks/ScanContext'
 import { useDeleteFlow } from '../hooks/useDeleteFlow'
+import { BoxIcon, BroomIcon, CodeIcon, DownloadIcon } from '../components/Icons'
 import { formatAge, formatBytes } from '../lib/format'
 
 export function Insights() {
@@ -76,7 +77,7 @@ function InsightsContent({ scan }: { scan: StartScanResult }) {
     <section key={id} className="card p-4" data-testid={`insights-${id}`}>
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <div>
-          <h3 className="font-semibold">{title}</h3>
+          <h3 className="text-base font-semibold">{title}</h3>
           <p className="text-xs text-muted">{subtitle}</p>
         </div>
         {total !== null && <span className="tabular-nums text-sm font-medium">{formatBytes(total, locale)}</span>}
@@ -89,17 +90,33 @@ function InsightsContent({ scan }: { scan: StartScanResult }) {
 
   return (
     <section className="mx-auto w-full max-w-5xl space-y-5" data-testid="insights-page">
-      <div>
-        <h2 className="text-3xl font-semibold tracking-tight">{t('insights.title')}</h2>
-        <p className="text-sm text-muted" data-testid="insights-reclaimable">
+      <div className="card overflow-hidden bg-gradient-to-br from-accent-soft via-panel to-panel p-7">
+        <h2 className="text-sm font-medium uppercase tracking-wide text-muted">{t('insights.title')}</h2>
+        <p className="mt-1 text-5xl font-semibold tracking-tight tabular-nums">{formatBytes(reclaimable, locale)}</p>
+        <p className="mt-1 text-sm text-muted" data-testid="insights-reclaimable">
           {t('insights.reclaimable', { size: formatBytes(reclaimable, locale) })}
         </p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          {[
+            { icon: <BroomIcon />, label: t('insights.caches.title'), value: data.cachesTotal },
+            { icon: <CodeIcon />, label: t('insights.dev.title'), value: data.devFoldersTotal },
+            { icon: <DownloadIcon />, label: t('insights.downloads.title'), value: data.downloads.oldTotalSize }
+          ].map((tile) => (
+            <div key={tile.label} className="flex items-center gap-3 rounded-xl border border-line bg-panel/80 px-4 py-3 backdrop-blur">
+              <span className="grid size-9 place-items-center rounded-lg bg-accent-soft text-accent">{tile.icon}</span>
+              <div className="min-w-0">
+                <p className="truncate text-xs text-muted">{tile.label}</p>
+                <p className="font-semibold tabular-nums">{formatBytes(tile.value, locale)}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       <section className="card p-4" data-testid="insights-caches">
         <div className="mb-2 flex items-baseline justify-between gap-3">
           <div>
-            <h3 className="font-semibold">{t('insights.caches.title')}</h3>
+            <h3 className="flex items-center gap-2 text-base font-semibold"><span className="text-accent"><BoxIcon /></span>{t('insights.caches.title')}</h3>
             <p className="text-xs text-muted">{t('insights.caches.subtitle')}</p>
           </div>
           <span className="tabular-nums text-sm font-medium">{formatBytes(data.cachesTotal, locale)}</span>

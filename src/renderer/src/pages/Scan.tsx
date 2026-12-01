@@ -42,12 +42,16 @@ export function Scan() {
       {error && <p role="alert" className="text-danger">{t('scan.error')}</p>}
 
       <div className="card p-6">
-        <p className="text-5xl font-semibold tracking-tight tabular-nums" data-testid="scan-bytes">{formatBytes(bytes, i18n.language)}</p>
-        {running && (
-          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-panel2" role="progressbar" aria-label={t('scan.running')}>
-            <div className="h-full w-1/3 animate-[slide_1.2s_ease-in-out_infinite] rounded-full bg-accent" />
+        <div className="flex items-center gap-5">
+          <span className="relative grid size-16 shrink-0 place-items-center" role={running ? 'progressbar' : undefined} aria-label={t('scan.running')}>
+            <span className={`absolute inset-0 rounded-full border-4 border-accent-soft ${running ? 'border-t-accent animate-spin' : 'border-accent'}`} />
+            <span className="size-3 rounded-full bg-accent" />
+          </span>
+          <div>
+            <p className="text-5xl font-semibold tracking-tight tabular-nums" data-testid="scan-bytes">{formatBytes(bytes, i18n.language)}</p>
+            <p className="text-sm text-muted">{running ? t('scan.running') : ''}</p>
           </div>
-        )}
+        </div>
         <dl className="mt-5 grid grid-cols-3 gap-4">
           {[
             { label: t('scan.files'), value: nf.format(files), id: 'scan-files' },
