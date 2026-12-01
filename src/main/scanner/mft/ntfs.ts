@@ -33,6 +33,8 @@ export interface RecordInfo {
   isDir: boolean
   /** False for extension records (they belong to another base record). */
   isBase: boolean
+  /** For extension records: record number of the base record they belong to. */
+  baseRecord: number
   hasAttrList: boolean
   hasData: boolean
   hasName: boolean
@@ -54,7 +56,7 @@ export interface RecordInfo {
 
 export function newRecordInfo(): RecordInfo {
   return {
-    inUse: false, isDir: false, isBase: true, hasAttrList: false, hasData: false, hasName: false,
+    inUse: false, isDir: false, isBase: true, baseRecord: 0, hasAttrList: false, hasData: false, hasName: false,
     parent: 0, nameOffset: 0, nameLength: 0, nameNamespace: 0, nameFlags: 0, nameRealSize: 0,
     dataRealSize: 0, dataAllocSize: 0, mtimeMs: 0
   }
@@ -173,7 +175,9 @@ export function parseRecord(buf: Buffer, off: number, recordSize: number, out: R
   const flags = buf.readUInt16LE(off + 0x16)
   out.inUse = (flags & 1) !== 0
   out.isDir = (flags & 2) !== 0
-  out.isBase = buf.readUInt32LE(off + 0x20) === 0 && buf.readUInt16LE(off + 0x24) === 0
+  const baseRef = buf.readUInt32LE(off + 0x20)
+  out.isBase = baseRef === 0 && buf.readUInt16LE(off + 0x24) === 0
+  out.baseRecord = out.isBase ? 0 : baseRef
   out.hasAttrList = false
   out.hasData = false
   out.hasName = false
@@ -186,7 +190,7 @@ export function parseRecord(buf: Buffer, off: number, recordSize: number, out: R
   out.dataRealSize = 0
   out.dataAllocSize = 0
   out.mtimeMs = 0
-  if (!out.inUse || !out.isBase) return true
+  if (!out.inUse) return true
 
   const used = Math.min(buf.readUInt32LE(off + 0x18), recordSize)
   const end = off + used
@@ -197,6 +201,11 @@ export function parseRecord(buf: Buffer, off: number, recordSize: number, out: R
     const length = buf.readUInt32LE(pos + 4)
     if (length < 16 || pos + length > end) break
     const nonResident = buf[pos + 8] === 1
+    // Extension records only matter for their unnamed $DATA (a file whose data moved out of the base record).
+    if (!out.isBase && type !== TYPE_DATA) {
+      pos += length
+      continue
+    }
     if (type === TYPE_STANDARD_INFO && !nonResident) {
       const c = pos + buf.readUInt16LE(pos + 0x14)
       const filetime = u64(buf, c + 8)

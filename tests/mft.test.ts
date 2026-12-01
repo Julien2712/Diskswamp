@@ -112,6 +112,20 @@ describe('scanMft on synthetic volumes', () => {
     expect(scanMft(reader, OPTIONS).bytes).toBe(123456)
   })
 
+  it('uses the real size from the extension record that holds $DATA', () => {
+    const { reader } = volume({
+      30: { names: [{ parent: 5, name: 'game.pak', cachedSize: 0 }], attrList: true },
+      31: { base: 30, size: 5_000_000 },
+      32: { names: [{ parent: 5, name: 'later.bin', cachedSize: 10 }], attrList: true }
+    })
+    // The extension record may also precede its base record.
+    const result = scanMft(reader, { ...OPTIONS, bigFileBytes: 1_000_000 })
+    expect(result.bytes).toBe(5_000_000 + 10)
+    expect(result.files).toBe(2)
+    const store = tree(result)
+    expect(store.getChildren(0).entries.find((e) => e.kind === 'file')).toMatchObject({ name: 'game.pak', size: 5_000_000 })
+  })
+
   it('handles resident data and the size-on-disk option', () => {
     const records = {
       30: file(5, 'res.txt', 200, { resident: true }),

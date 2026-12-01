@@ -173,6 +173,26 @@ export function scanMft(reader: VolumeReader, options: MftScanOptions, hooks: Mf
   let bytes = 0
   let corrupt = 0
 
+  const extSizes = new Map<number, [number, number]>()
+  const deferred = new Map<number, { parent: number; name: string; mtimeMs: number; cachedSize: number }>()
+
+  const addFile = (p: number, size: number, nameOf: () => string, mtimeMs: number): void => {
+    if (p >= n) return
+    fileCount[p] = (fileCount[p] as number) + 1
+    totalBytes[p] = (totalBytes[p] as number) + size
+    files += 1
+    bytes += size
+    if (size >= options.bigFileBytes) {
+      const list = bigFiles.get(p)
+      const big: BigFile = { name: nameOf(), size, mtimeMs }
+      if (list) list.push(big)
+      else bigFiles.set(p, [big])
+    } else {
+      smallBytes[p] = (smallBytes[p] as number) + size
+      smallCount[p] = (smallCount[p] as number) + 1
+    }
+  }
+
   const recordsPerChunk = Math.max(1, Math.floor(CHUNK_BYTES / recordSize))
   const chunk = Buffer.alloc(roundUp(recordsPerChunk * recordSize, bytesPerSector))
 
@@ -191,7 +211,12 @@ export function scanMft(reader: VolumeReader, options: MftScanOptions, hooks: Mf
         continue
       }
       if (!parseRecord(chunk, off, recordSize, info)) continue
-      if (!info.inUse || !info.isBase || !info.hasName) continue
+      if (info.inUse && !info.isBase) {
+        // Extension record: remember the real size of a file whose $DATA moved out of its base record.
+        if (info.hasData) extSizes.set(info.baseRecord, [info.dataRealSize, info.dataAllocSize])
+        continue
+      }
+      if (!info.inUse || !info.hasName) continue
 
       if (info.isDir) {
         // Junctions and symlinks to directories are not real content: never descend into them.
@@ -202,30 +227,32 @@ export function scanMft(reader: VolumeReader, options: MftScanOptions, hooks: Mf
         continue
       }
 
-      let size: number
-      if (info.hasData) size = options.sizeOnDisk ? info.dataAllocSize : info.dataRealSize
-      else size = info.hasAttrList ? info.nameRealSize : 0 // $DATA lives in an extension record
       kind[number] = 1
       parent[number] = info.parent
-      const p = info.parent
-      if (p >= n) continue
-      fileCount[p] = (fileCount[p] as number) + 1
-      totalBytes[p] = (totalBytes[p] as number) + size
-      files += 1
-      bytes += size
-      if (size >= options.bigFileBytes) {
-        const name = chunk.toString('utf16le', info.nameOffset, info.nameOffset + info.nameLength * 2)
-        const list = bigFiles.get(p)
-        const big: BigFile = { name, size, mtimeMs: info.mtimeMs }
-        if (list) list.push(big)
-        else bigFiles.set(p, [big])
-      } else {
-        smallBytes[p] = (smallBytes[p] as number) + size
-        smallCount[p] = (smallCount[p] as number) + 1
+      if (!info.hasData && info.hasAttrList) {
+        // $DATA lives in an extension record that may come later: settle the size after the pass.
+        deferred.set(number, {
+          parent: info.parent,
+          name: chunk.toString('utf16le', info.nameOffset, info.nameOffset + info.nameLength * 2),
+          mtimeMs: info.mtimeMs,
+          cachedSize: info.nameRealSize
+        })
+        continue
       }
+      addFile(info.parent, options.sizeOnDisk ? info.dataAllocSize : info.dataRealSize, () =>
+        chunk.toString('utf16le', info.nameOffset, info.nameOffset + info.nameLength * 2), info.mtimeMs)
     }
     hooks.onProgress?.({ recordsDone: first + count, recordsTotal: n, files, bytes })
   }
+
+  // Files whose data stream sits in an extension record: use its real size (the size cached in
+  // $FILE_NAME is often stale or 0 for big fragmented files such as games, VM disks and hiberfil.sys).
+  for (const [number, file] of deferred) {
+    const ext = extSizes.get(number)
+    const size = ext ? (options.sizeOnDisk ? ext[1] : ext[0]) : file.cachedSize
+    addFile(file.parent, size, () => file.name, file.mtimeMs)
+  }
+  deferred.clear()
 
   // --- Directory tree, breadth first from the root (record 5) -------------------------------
   const childrenOf = new Map<number, number[]>()
