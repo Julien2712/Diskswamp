@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { CompareIcon, CopyIcon, DriveIcon, FolderIcon, GridIcon, SparklesIcon } from '../components/Icons'
+import { AppsIcon, CompareIcon, CopyIcon, DriveIcon, FolderIcon, GridIcon, SparklesIcon } from '../components/Icons'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { useScan } from '../hooks/ScanContext'
 import { Compare } from '../pages/Compare'
+import { Programs } from '../pages/Programs'
 import { Duplicates } from '../pages/Duplicates'
 import { Explorer } from '../pages/Explorer'
 import { Home } from '../pages/Home'
@@ -21,6 +22,7 @@ export function App() {
     { to: '/explorer', label: t('nav.explorer'), end: false, id: 'nav-explorer', icon: <FolderIcon /> },
     { to: '/categories', label: t('nav.categories'), end: false, id: 'nav-categories', icon: <GridIcon /> },
     { to: '/duplicates', label: t('nav.duplicates'), end: false, id: 'nav-duplicates', icon: <CopyIcon /> },
+    { to: '/programs', label: t('nav.programs'), end: false, id: 'nav-programs', icon: <AppsIcon /> },
     { to: '/compare', label: t('nav.compare'), end: false, id: 'nav-compare', icon: <CompareIcon /> },
     { to: '/insights', label: t('nav.insights'), end: false, id: 'nav-insights', icon: <SparklesIcon /> }
   ]
@@ -71,6 +73,7 @@ export function App() {
             <Route path="/explorer" element={<Explorer />} />
             <Route path="/categories" element={<Categories />} />
             <Route path="/duplicates" element={<Duplicates />} />
+            <Route path="/programs" element={<Programs />} />
             <Route path="/compare" element={<Compare />} />
             <Route path="/insights" element={<Insights />} />
             <Route path="*" element={<Navigate to="/" replace />} />

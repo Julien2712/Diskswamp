@@ -11,7 +11,8 @@
     "lastScan": "Last scan",
     "categories": "Categories",
     "duplicates": "Duplicates",
-    "compare": "Compare"
+    "compare": "Compare",
+    "programs": "Programs"
   },
   "home": {
     "title": "Your drives",
@@ -385,5 +386,27 @@
       "shrunk": "Shrunk",
       "removed": "Removed"
     }
+  },
+  "programs": {
+    "title": "Programs",
+    "subtitle": "{{count}} programs · {{size}}",
+    "search": "Search a program…",
+    "loading": "Reading installed programs…",
+    "error": "Could not read installed programs.",
+    "unsupported": "The program uninstaller is available on Windows and macOS only.",
+    "none": "No program found.",
+    "sort": {
+      "size": "Size",
+      "used": "Last used",
+      "name": "Name"
+    },
+    "lastUsed": "Last used {{date}}",
+    "neverSeen": "No recent use detected",
+    "uninstall": "Uninstall",
+    "confirmTitle": "Uninstall {{name}}?",
+    "confirmBody": "The program's own uninstaller will open. Nothing is removed until you confirm there.",
+    "started": "{{name}}'s uninstaller was launched.",
+    "trashed": "{{name}} was moved to the trash.",
+    "failed": "Could not uninstall {{name}}."
   }
 }

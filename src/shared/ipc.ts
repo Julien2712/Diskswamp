@@ -3,6 +3,7 @@ import type {
   ScanProgress, ScanSummary, StartScanResult
 } from './scan'
 import type { CompareResult, SnapshotDeleteRequest, SnapshotMeta, SnapshotsCompareRequest, SnapshotsListRequest } from './snapshots'
+import type { ProgramsResult, UninstallRequest, UninstallResult } from './programs'
 import type { DuplicatesProgress, DuplicatesRequest, DuplicatesResult } from './duplicates'
 import type { CategoriesRequest, CategoriesResult } from './categories'
 import type { InsightsRequest, InsightsResult } from './insights'
@@ -30,7 +31,9 @@ export const IPC = {
   snapshotsDelete: 'snapshots:delete',
   duplicatesStart: 'duplicates:start',
   duplicatesCancel: 'duplicates:cancel',
-  duplicatesProgress: 'duplicates:progress'
+  duplicatesProgress: 'duplicates:progress',
+  programsList: 'programs:list',
+  programsUninstall: 'programs:uninstall'
 } as const
 
 export interface AppInfo {
@@ -68,6 +71,8 @@ export interface DiskSweepApi {
   /** Finds identical files among the big files of the finished scan. Resolves when done or cancelled. */
   findDuplicates(request: DuplicatesRequest): Promise<DuplicatesResult>
   cancelDuplicates(): Promise<void>
+  listPrograms(): Promise<ProgramsResult>
+  uninstallProgram(request: UninstallRequest): Promise<UninstallResult>
   onDuplicatesProgress(callback: (progress: DuplicatesProgress) => void): () => void
   /** Native folder picker; null when cancelled. */
   pickFolder(): Promise<string | null>

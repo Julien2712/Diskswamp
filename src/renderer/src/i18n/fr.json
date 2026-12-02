@@ -11,7 +11,8 @@
     "lastScan": "Dernier scan",
     "categories": "Catégories",
     "duplicates": "Doublons",
-    "compare": "Comparer"
+    "compare": "Comparer",
+    "programs": "Programmes"
   },
   "home": {
     "title": "Vos disques",
@@ -385,5 +386,27 @@
       "shrunk": "Réduit",
       "removed": "Supprimé"
     }
+  },
+  "programs": {
+    "title": "Programmes",
+    "subtitle": "{{count}} programmes · {{size}}",
+    "search": "Rechercher un programme…",
+    "loading": "Lecture des programmes installés…",
+    "error": "Impossible de lire les programmes installés.",
+    "unsupported": "Le désinstalleur de programmes est disponible sur Windows et macOS uniquement.",
+    "none": "Aucun programme trouvé.",
+    "sort": {
+      "size": "Taille",
+      "used": "Dernier usage",
+      "name": "Nom"
+    },
+    "lastUsed": "Utilisé le {{date}}",
+    "neverSeen": "Aucun usage récent détecté",
+    "uninstall": "Désinstaller",
+    "confirmTitle": "Désinstaller {{name}} ?",
+    "confirmBody": "Le désinstalleur du programme va s'ouvrir. Rien n'est supprimé tant que vous ne confirmez pas dedans.",
+    "started": "Le désinstalleur de {{name}} a été lancé.",
+    "trashed": "{{name}} a été placé dans la corbeille.",
+    "failed": "Impossible de désinstaller {{name}}."
   }
 }

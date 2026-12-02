@@ -8,6 +8,7 @@ import mftWorkerPath from './scanner/mft/mft-worker?modulePath'
 import { registerElevateIpc } from './ipc/elevate'
 import { registerCategoriesIpc } from './ipc/categories'
 import { registerDuplicatesIpc } from './ipc/duplicates'
+import { registerProgramsIpc } from './ipc/programs'
 import { registerSnapshotsIpc } from './ipc/snapshots'
 import { registerInsightsIpc } from './ipc/insights'
 import { registerItemsIpc } from './ipc/items'
@@ -72,6 +73,7 @@ function registerIpc(): void {
   registerInsightsIpc()
   registerCategoriesIpc()
   registerDuplicatesIpc(() => mainWindow)
+  registerProgramsIpc()
   registerSnapshotsIpc(join(app.getPath('userData'), 'snapshots'))
 }
 

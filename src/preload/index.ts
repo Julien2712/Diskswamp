@@ -32,6 +32,8 @@ const api: DiskSweepApi = {
   deleteSnapshot: (request) => ipcRenderer.invoke(IPC.snapshotsDelete, request),
   findDuplicates: (request) => ipcRenderer.invoke(IPC.duplicatesStart, request),
   cancelDuplicates: () => ipcRenderer.invoke(IPC.duplicatesCancel),
+  listPrograms: () => ipcRenderer.invoke(IPC.programsList),
+  uninstallProgram: (request) => ipcRenderer.invoke(IPC.programsUninstall, request),
   onDuplicatesProgress: (callback) => subscribe<DuplicatesProgress>(IPC.duplicatesProgress, callback)
 }
 
