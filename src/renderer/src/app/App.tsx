@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { AppsIcon, CompareIcon, CopyIcon, DriveIcon, FolderIcon, GridIcon, SparklesIcon } from '../components/Icons'
+import { AppsIcon, BoltIcon, CompareIcon, CopyIcon, DriveIcon, FolderIcon, GridIcon, SparklesIcon } from '../components/Icons'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { useScan } from '../hooks/ScanContext'
 import { Compare } from '../pages/Compare'
 import { Programs } from '../pages/Programs'
+import { Startup } from '../pages/Startup'
 import { Duplicates } from '../pages/Duplicates'
 import { Explorer } from '../pages/Explorer'
 import { Home } from '../pages/Home'
@@ -17,20 +18,31 @@ export function App() {
   const { t } = useTranslation()
   const { running, scan, progress } = useScan()
   const location = useLocation()
-  const items = [
+  const analysis = [
     { to: '/', label: t('nav.drives'), end: true, id: 'nav-drives', icon: <DriveIcon /> },
     { to: '/explorer', label: t('nav.explorer'), end: false, id: 'nav-explorer', icon: <FolderIcon /> },
     { to: '/categories', label: t('nav.categories'), end: false, id: 'nav-categories', icon: <GridIcon /> },
     { to: '/duplicates', label: t('nav.duplicates'), end: false, id: 'nav-duplicates', icon: <CopyIcon /> },
-    { to: '/programs', label: t('nav.programs'), end: false, id: 'nav-programs', icon: <AppsIcon /> },
     { to: '/compare', label: t('nav.compare'), end: false, id: 'nav-compare', icon: <CompareIcon /> },
     { to: '/insights', label: t('nav.insights'), end: false, id: 'nav-insights', icon: <SparklesIcon /> }
+  ]
+  const system = [
+    { to: '/programs', label: t('nav.programs'), end: false, id: 'nav-programs', icon: <AppsIcon /> },
+    { to: '/startup', label: t('nav.startup'), end: false, id: 'nav-startup', icon: <BoltIcon /> }
+  ]
+  const groups = [
+    { title: t('nav.groupAnalysis'), items: analysis },
+    { title: t('nav.groupTools'), items: system }
   ]
   return (
     <div className="flex h-screen">
       <aside className="flex w-16 shrink-0 flex-col gap-6 border-r border-line bg-panel px-2.5 py-5 md:w-60 md:px-4">
         <nav className="flex flex-col gap-1" aria-label="main">
-          {items.map((item) => (
+          {groups.map((group, gi) => (
+            <div key={group.title} className="flex flex-col gap-1">
+              <p className={`px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted ${gi > 0 ? 'mt-3' : ''} hidden md:block`}>{group.title}</p>
+              {gi > 0 && <hr className="mx-2 my-2 border-line md:hidden" />}
+          {group.items.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -48,6 +60,8 @@ export function App() {
               <span className="hidden flex-1 md:inline">{item.label}</span>
               {running && item.to === '/explorer' && <span className="size-2 animate-pulse rounded-full bg-accent" aria-hidden="true" />}
             </NavLink>
+          ))}
+            </div>
           ))}
         </nav>
         {scan && (
@@ -74,6 +88,7 @@ export function App() {
             <Route path="/categories" element={<Categories />} />
             <Route path="/duplicates" element={<Duplicates />} />
             <Route path="/programs" element={<Programs />} />
+            <Route path="/startup" element={<Startup />} />
             <Route path="/compare" element={<Compare />} />
             <Route path="/insights" element={<Insights />} />
             <Route path="*" element={<Navigate to="/" replace />} />

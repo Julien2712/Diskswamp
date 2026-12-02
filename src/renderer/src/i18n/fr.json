@@ -12,7 +12,10 @@
     "categories": "Catégories",
     "duplicates": "Doublons",
     "compare": "Comparer",
-    "programs": "Programmes"
+    "programs": "Programmes",
+    "startup": "Démarrage",
+    "groupAnalysis": "Analyse",
+    "groupTools": "Outils"
   },
   "home": {
     "title": "Vos disques",
@@ -24,7 +27,7 @@
     "drives": "Disques",
     "tools": {
       "title": "Outils",
-      "needScan": "Analysez un disque pour les débloquer",
+      "needScan": "Lancez un scan pour débloquer les outils d’analyse",
       "ready": "Prêt — {{path}}",
       "explorer": {
         "name": "Explorateur",
@@ -37,6 +40,22 @@
       "insights": {
         "name": "Analyses",
         "desc": "Caches, vieux téléchargements et dossiers de dev à nettoyer."
+      },
+      "duplicates": {
+        "name": "Doublons",
+        "desc": "Trouvez les fichiers identiques et gardez une seule copie."
+      },
+      "compare": {
+        "name": "Comparer les scans",
+        "desc": "Voyez ce qui a grossi depuis le dernier scan."
+      },
+      "programs": {
+        "name": "Programmes",
+        "desc": "Désinstallez ce que vous n’utilisez plus, du plus gros au plus petit."
+      },
+      "startup": {
+        "name": "Démarrage",
+        "desc": "Choisissez ce qui se lance avec votre ordinateur."
       }
     }
   },
@@ -408,5 +427,64 @@
     "started": "Le désinstalleur de {{name}} a été lancé.",
     "trashed": "{{name}} a été placé dans la corbeille.",
     "failed": "Impossible de désinstaller {{name}}."
+  },
+  "startup": {
+    "title": "Démarrage",
+    "subtitle": "{{active}} éléments sur {{total}} se lancent avec votre ordinateur",
+    "reassure": "Désactiver ici est réversible : rien n'est supprimé, le programme cesse simplement de démarrer tout seul. Vous pouvez le réactiver à tout moment.",
+    "none": "Aucun élément de démarrage trouvé.",
+    "loading": "Lecture des éléments de démarrage…",
+    "error": "Impossible de lire les éléments de démarrage.",
+    "unsupported": "Le gestionnaire de démarrage est disponible sur Windows et Linux uniquement.",
+    "keep": "Mieux vaut garder",
+    "on": "activé",
+    "off": "désactivé",
+    "needsAdmin": "Impossible de modifier {{name}}. Relancez DiskSweep en administrateur.",
+    "failed": "Impossible de modifier {{name}}.",
+    "sources": {
+      "registry": "Registre (ouverture de session)",
+      "folder": "Dossier Démarrage",
+      "autostart": "Démarrage automatique",
+      "task": "Tâches planifiées",
+      "service": "Services en arrière-plan"
+    },
+    "known": {
+      "onedrive": "Synchronise vos fichiers avec le cloud Microsoft. À désactiver si vous n'utilisez pas OneDrive.",
+      "teams": "Messagerie et réunions. Utile seulement si vous le voulez ouvert dès la connexion.",
+      "spotify": "Lecteur de musique. S'ouvre en arrière-plan au démarrage ; sans risque à désactiver.",
+      "discord": "Messagerie. Sans risque à désactiver, ouvrez-le quand vous en avez besoin.",
+      "steam": "Lanceur de jeux. Sans risque à désactiver ; il démarre quand vous lancez un jeu.",
+      "epic": "Lanceur Epic Games. Sans risque à désactiver.",
+      "battlenet": "Lanceur Blizzard. Sans risque à désactiver.",
+      "ubisoft": "Lanceur Ubisoft. Sans risque à désactiver.",
+      "ea": "Lanceur EA. Sans risque à désactiver.",
+      "adobe": "Services Adobe en arrière-plan (mises à jour, Creative Cloud). Sans risque à désactiver ; les applis fonctionnent toujours.",
+      "dropbox": "Synchronise votre dossier Dropbox. À garder seulement si vous comptez sur la synchro en direct.",
+      "googleupdate": "Garde les logiciels Google à jour. Sans risque à désactiver ; la mise à jour se fait à l'ouverture.",
+      "chrome": "Permet à Chrome de démarrer plus vite ou de tourner en arrière-plan. Sans risque à désactiver.",
+      "edge": "Lancement/mise à jour d'Edge en arrière-plan. Sans risque à désactiver.",
+      "zoom": "Visioconférence. Sans risque à désactiver, s'ouvre quand vous rejoignez une réunion.",
+      "slack": "Messagerie d'équipe. Sans risque à désactiver.",
+      "skype": "Messagerie. Sans risque à désactiver.",
+      "nvidia": "Utilitaire du pilote graphique NVIDIA (overlay, panneau). Mieux vaut le garder si vous jouez.",
+      "amd": "Utilitaire du pilote graphique AMD. Mieux vaut le garder si vous jouez.",
+      "realtek": "Utilitaire du pilote audio. Mieux vaut le garder : le son peut mal fonctionner sans lui.",
+      "logitech": "Logiciel souris/clavier Logitech. À désactiver si vous ne personnalisez pas les boutons ou l'éclairage.",
+      "razer": "Logiciel des périphériques Razer. À désactiver si vous ne les personnalisez pas.",
+      "corsair": "Éclairage/ventilateurs Corsair. À désactiver si vous n'avez pas de profils personnalisés.",
+      "itunes": "Assistant des appareils Apple pour iTunes. Sans risque à désactiver.",
+      "java": "Vérificateur de mises à jour Java. Sans risque à désactiver.",
+      "office": "Services Microsoft Office en arrière-plan. Sans risque à désactiver ; Office s'ouvre normalement.",
+      "cortana": "Ancien assistant Windows. Sans risque à désactiver.",
+      "phonelink": "Lie votre téléphone à Windows. Sans risque à désactiver si inutilisé.",
+      "antivirus": "Logiciel de sécurité. Mieux vaut le laisser activé."
+    },
+    "generic": {
+      "registry": "Un programme lancé à l'ouverture de session.",
+      "folder": "Un raccourci placé dans votre dossier Démarrage.",
+      "autostart": "Une application lancée à l'ouverture de session.",
+      "task": "Une tâche planifiée exécutée à l'ouverture de session.",
+      "service": "Un service lancé avec Windows. Le désactiver le passe en démarrage manuel."
+    }
   }
 }

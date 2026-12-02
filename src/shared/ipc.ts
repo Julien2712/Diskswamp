@@ -3,6 +3,7 @@ import type {
   ScanProgress, ScanSummary, StartScanResult
 } from './scan'
 import type { CompareResult, SnapshotDeleteRequest, SnapshotMeta, SnapshotsCompareRequest, SnapshotsListRequest } from './snapshots'
+import type { StartupResult, StartupToggleRequest } from './startup'
 import type { ProgramsResult, UninstallRequest, UninstallResult } from './programs'
 import type { DuplicatesProgress, DuplicatesRequest, DuplicatesResult } from './duplicates'
 import type { CategoriesRequest, CategoriesResult } from './categories'
@@ -33,7 +34,9 @@ export const IPC = {
   duplicatesCancel: 'duplicates:cancel',
   duplicatesProgress: 'duplicates:progress',
   programsList: 'programs:list',
-  programsUninstall: 'programs:uninstall'
+  programsUninstall: 'programs:uninstall',
+  startupList: 'startup:list',
+  startupToggle: 'startup:toggle'
 } as const
 
 export interface AppInfo {
@@ -71,6 +74,8 @@ export interface DiskSweepApi {
   /** Finds identical files among the big files of the finished scan. Resolves when done or cancelled. */
   findDuplicates(request: DuplicatesRequest): Promise<DuplicatesResult>
   cancelDuplicates(): Promise<void>
+  listStartup(): Promise<StartupResult>
+  setStartupEnabled(request: StartupToggleRequest): Promise<void>
   listPrograms(): Promise<ProgramsResult>
   uninstallProgram(request: UninstallRequest): Promise<UninstallResult>
   onDuplicatesProgress(callback: (progress: DuplicatesProgress) => void): () => void

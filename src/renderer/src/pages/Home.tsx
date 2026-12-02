@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import type { AppInfo } from '@shared/ipc'
 import { DriveCard, Ring } from '../components/DriveCard'
-import { FolderIcon, GridIcon, RefreshIcon, SparklesIcon } from '../components/Icons'
+import { AppsIcon, BoltIcon, CompareIcon, CopyIcon, FolderIcon, GridIcon, RefreshIcon, SparklesIcon } from '../components/Icons'
 import { useScan } from '../hooks/ScanContext'
 import { useDrives } from '../hooks/useDrives'
 import { formatBytes, usedPercent } from '../lib/format'
@@ -38,10 +38,14 @@ export function Home() {
     })
   }
 
-  const tools: { to: string; icon: ReactNode; name: string; desc: string; id: string; tone: string }[] = [
-    { to: '/explorer', icon: <FolderIcon />, name: t('home.tools.explorer.name'), desc: t('home.tools.explorer.desc'), id: 'tool-explorer', tone: 'bg-accent-soft text-accent' },
-    { to: '/categories', icon: <GridIcon />, name: t('home.tools.categories.name'), desc: t('home.tools.categories.desc'), id: 'tool-categories', tone: 'bg-ok-soft text-ok' },
-    { to: '/insights', icon: <SparklesIcon />, name: t('home.tools.insights.name'), desc: t('home.tools.insights.desc'), id: 'tool-insights', tone: 'bg-warn-soft text-warn' }
+  const tools: { to: string; icon: ReactNode; name: string; desc: string; id: string; tone: string; needsScan: boolean }[] = [
+    { to: '/explorer', icon: <FolderIcon />, name: t('home.tools.explorer.name'), desc: t('home.tools.explorer.desc'), id: 'tool-explorer', tone: 'bg-accent-soft text-accent', needsScan: true },
+    { to: '/categories', icon: <GridIcon />, name: t('home.tools.categories.name'), desc: t('home.tools.categories.desc'), id: 'tool-categories', tone: 'bg-ok-soft text-ok', needsScan: true },
+    { to: '/insights', icon: <SparklesIcon />, name: t('home.tools.insights.name'), desc: t('home.tools.insights.desc'), id: 'tool-insights', tone: 'bg-warn-soft text-warn', needsScan: true },
+    { to: '/duplicates', icon: <CopyIcon />, name: t('home.tools.duplicates.name'), desc: t('home.tools.duplicates.desc'), id: 'tool-duplicates', tone: 'bg-accent-soft text-accent', needsScan: true },
+    { to: '/compare', icon: <CompareIcon />, name: t('home.tools.compare.name'), desc: t('home.tools.compare.desc'), id: 'tool-compare', tone: 'bg-ok-soft text-ok', needsScan: true },
+    { to: '/programs', icon: <AppsIcon />, name: t('home.tools.programs.name'), desc: t('home.tools.programs.desc'), id: 'tool-programs', tone: 'bg-warn-soft text-warn', needsScan: false },
+    { to: '/startup', icon: <BoltIcon />, name: t('home.tools.startup.name'), desc: t('home.tools.startup.desc'), id: 'tool-startup', tone: 'bg-accent-soft text-accent', needsScan: false }
   ]
 
   return (
@@ -98,15 +102,15 @@ export function Home() {
             <p className="text-xs text-muted">{t('home.tools.needScan')}</p>
           )}
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {tools.map((tool) => (
             <Link
               key={tool.to}
-              to={scan ? tool.to : '/'}
-              onClick={(e) => { if (!scan) e.preventDefault() }}
-              aria-disabled={!scan}
+              to={scan || !tool.needsScan ? tool.to : '/'}
+              onClick={(e) => { if (!scan && tool.needsScan) e.preventDefault() }}
+              aria-disabled={!scan && tool.needsScan}
               data-testid={tool.id}
-              className={`card flex flex-col gap-3 p-5 transition ${scan ? 'hover:-translate-y-0.5 hover:shadow-pop' : 'cursor-not-allowed opacity-55'}`}
+              className={`card flex flex-col gap-3 p-5 transition ${scan || !tool.needsScan ? 'hover:-translate-y-0.5 hover:shadow-pop' : 'cursor-not-allowed opacity-55'}`}
             >
               <span className={`grid size-10 place-items-center rounded-xl ${tool.tone}`}>{tool.icon}</span>
               <div>

@@ -12,7 +12,10 @@
     "categories": "Categories",
     "duplicates": "Duplicates",
     "compare": "Compare",
-    "programs": "Programs"
+    "programs": "Programs",
+    "startup": "Startup",
+    "groupAnalysis": "Analysis",
+    "groupTools": "Tools"
   },
   "home": {
     "title": "Your drives",
@@ -24,7 +27,7 @@
     "drives": "Drives",
     "tools": {
       "title": "Tools",
-      "needScan": "Scan a drive to unlock them",
+      "needScan": "Scan a drive to unlock the analysis tools",
       "ready": "Ready — {{path}}",
       "explorer": {
         "name": "Explorer",
@@ -37,6 +40,22 @@
       "insights": {
         "name": "Insights",
         "desc": "Caches, old downloads and dev folders you can clean."
+      },
+      "duplicates": {
+        "name": "Duplicates",
+        "desc": "Find identical files and keep a single copy."
+      },
+      "compare": {
+        "name": "Compare scans",
+        "desc": "See what grew since your last scan."
+      },
+      "programs": {
+        "name": "Programs",
+        "desc": "Uninstall what you no longer use, biggest first."
+      },
+      "startup": {
+        "name": "Startup",
+        "desc": "Choose what launches with your computer."
       }
     }
   },
@@ -408,5 +427,64 @@
     "started": "{{name}}'s uninstaller was launched.",
     "trashed": "{{name}} was moved to the trash.",
     "failed": "Could not uninstall {{name}}."
+  },
+  "startup": {
+    "title": "Startup",
+    "subtitle": "{{active}} of {{total}} items start with your computer",
+    "reassure": "Turning something off here is reversible: nothing is deleted, the program just stops starting automatically. You can switch it back on at any time.",
+    "none": "No startup item found.",
+    "loading": "Reading startup items…",
+    "error": "Could not read startup items.",
+    "unsupported": "The startup manager is available on Windows and Linux only.",
+    "keep": "Better keep",
+    "on": "on",
+    "off": "off",
+    "needsAdmin": "Could not change {{name}}. Restart DiskSweep as administrator.",
+    "failed": "Could not change {{name}}.",
+    "sources": {
+      "registry": "Registry (login)",
+      "folder": "Startup folder",
+      "autostart": "Autostart",
+      "task": "Scheduled tasks",
+      "service": "Background services"
+    },
+    "known": {
+      "onedrive": "Syncs your files with Microsoft's cloud. Disable if you don't use OneDrive.",
+      "teams": "Chat and meetings app. Only needed if you want it open as soon as you log in.",
+      "spotify": "Music player. It opens in the background at login; safe to disable.",
+      "discord": "Chat app. Safe to disable, open it when you need it.",
+      "steam": "Game launcher. Safe to disable; it starts when you launch a game.",
+      "epic": "Epic Games launcher. Safe to disable.",
+      "battlenet": "Blizzard game launcher. Safe to disable.",
+      "ubisoft": "Ubisoft game launcher. Safe to disable.",
+      "ea": "EA game launcher. Safe to disable.",
+      "adobe": "Adobe background services (updates, Creative Cloud). Safe to disable; apps still work.",
+      "dropbox": "Syncs your Dropbox folder. Keep it only if you rely on live sync.",
+      "googleupdate": "Keeps Google software up to date. Safe to disable; updates happen when you open the app.",
+      "chrome": "Lets Chrome start faster or run in the background. Safe to disable.",
+      "edge": "Edge background launch / updater. Safe to disable.",
+      "zoom": "Video meetings. Safe to disable, it opens when you join a meeting.",
+      "slack": "Team chat. Safe to disable.",
+      "skype": "Messaging app. Safe to disable.",
+      "nvidia": "NVIDIA graphics driver helper (overlay, control panel). Better keep it if you game.",
+      "amd": "AMD graphics driver helper. Better keep it if you game.",
+      "realtek": "Audio driver helper. Better keep it: sound may misbehave without it.",
+      "logitech": "Logitech mouse/keyboard software. Disable if you do not customise buttons or lighting.",
+      "razer": "Razer device software. Disable if you do not customise your devices.",
+      "corsair": "Corsair lighting/fan control. Disable if you do not need custom profiles.",
+      "itunes": "Apple device helper for iTunes. Safe to disable.",
+      "java": "Java update checker. Safe to disable.",
+      "office": "Microsoft Office background services. Safe to disable; Office still opens normally.",
+      "cortana": "Old Windows assistant. Safe to disable.",
+      "phonelink": "Links your phone to Windows. Safe to disable if unused.",
+      "antivirus": "Security software. Better keep it enabled."
+    },
+    "generic": {
+      "registry": "A program that starts when you log in.",
+      "folder": "A shortcut placed in your Startup folder.",
+      "autostart": "An application launched at login.",
+      "task": "A scheduled task that runs at login.",
+      "service": "A background service started with Windows. Disabling sets it to manual start."
+    }
   }
 }

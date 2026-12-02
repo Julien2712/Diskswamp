@@ -9,6 +9,7 @@ import { registerElevateIpc } from './ipc/elevate'
 import { registerCategoriesIpc } from './ipc/categories'
 import { registerDuplicatesIpc } from './ipc/duplicates'
 import { registerProgramsIpc } from './ipc/programs'
+import { registerStartupIpc } from './ipc/startup'
 import { registerSnapshotsIpc } from './ipc/snapshots'
 import { registerInsightsIpc } from './ipc/insights'
 import { registerItemsIpc } from './ipc/items'
@@ -74,6 +75,7 @@ function registerIpc(): void {
   registerCategoriesIpc()
   registerDuplicatesIpc(() => mainWindow)
   registerProgramsIpc()
+  registerStartupIpc()
   registerSnapshotsIpc(join(app.getPath('userData'), 'snapshots'))
 }
 
