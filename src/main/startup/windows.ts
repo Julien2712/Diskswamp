@@ -12,12 +12,12 @@ $ErrorActionPreference = 'SilentlyContinue'
 $out = New-Object System.Collections.ArrayList
 $base = 'Software\\Microsoft\\Windows\\CurrentVersion'
 function Approved($hive, $sub, $name) {
-  $v = (Get-ItemProperty -Path "$hive:\\$base\\Explorer\\StartupApproved\\$sub" -Name $name).$name
+  $v = (Get-ItemProperty -Path "\${hive}:\\$base\\Explorer\\StartupApproved\\$sub" -Name $name).$name
   if ($v) { return ,@($v | Select-Object -First 4 | ForEach-Object { [int]$_ }) } else { return $null }
 }
 foreach ($d in @(@('HKCU','user','Run','Run'), @('HKLM','machine','Run','Run'), @('HKLM','machine','Run32','WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run'))) {
   $hive = $d[0]
-  $path = if ($d[2] -eq 'Run32') { "HKLM:\\Software\\" + $d[3] } else { "$hive:\\$base\\Run" }
+  $path = if ($d[2] -eq 'Run32') { "HKLM:\\Software\\" + $d[3] } else { "\${hive}:\\$base\\Run" }
   $props = Get-ItemProperty -Path $path
   if ($props) { foreach ($p in $props.PSObject.Properties) { if ($p.Name -notlike 'PS*') {
     [void]$out.Add([pscustomobject]@{ source='registry'; scope=$d[1]; name=$p.Name; command=[string]$p.Value; path=$d[2]; approved=(Approved $hive $d[2] $p.Name) }) } } }
@@ -49,7 +49,7 @@ $enabled = [bool]$a.enabled
 switch ($a.source) {
   { $_ -in 'registry','folder' } {
     $hive = if ($a.scope -eq 'machine') { 'HKLM' } else { 'HKCU' }
-    $key = "$hive:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\$($a.path)"
+    $key = "\${hive}:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\$($a.path)"
     if (-not (Test-Path -LiteralPath $key)) { New-Item -Path $key -Force | Out-Null }
     [byte[]]$bytes = if ($enabled) { 2,0,0,0,0,0,0,0,0,0,0,0 } else { 3,0,0,0 + [BitConverter]::GetBytes([DateTime]::UtcNow.ToFileTimeUtc()) }
     Set-ItemProperty -LiteralPath $key -Name $a.name -Value $bytes -Type Binary
