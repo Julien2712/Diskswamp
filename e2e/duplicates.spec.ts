@@ -19,8 +19,8 @@ test('duplicates page finds identical files and keeps one copy when deleting', a
     const checks = page.getByTestId('duplicate-check')
     // Two copies: one is selected for deletion, the other is kept (checkbox locked).
     await expect(checks).toHaveCount(2)
-    expect(await checks.evaluateAll((els) => els.filter((e) => (e as HTMLInputElement).checked).length)).toBe(1)
-    expect(await checks.evaluateAll((els) => els.filter((e) => (e as HTMLInputElement).disabled).length)).toBe(1)
+    expect(await checks.evaluateAll((els) => els.filter((e) => (e as { checked: boolean }).checked).length)).toBe(1)
+    expect(await checks.evaluateAll((els) => els.filter((e) => (e as { disabled: boolean }).disabled).length)).toBe(1)
     await page.getByTestId('duplicates-delete').click()
     await expect(page.getByTestId('confirm-dialog')).toBeVisible()
     await page.getByTestId('confirm-cancel').click()

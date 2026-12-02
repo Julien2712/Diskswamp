@@ -2,6 +2,7 @@ import type {
   ChildrenRequest, ChildrenResult, DeleteRequest, DeleteResult, NodePathRequest, PathRequest, PathSegment,
   ScanProgress, ScanSummary, StartScanResult
 } from './scan'
+import type { CompareResult, SnapshotDeleteRequest, SnapshotMeta, SnapshotsCompareRequest, SnapshotsListRequest } from './snapshots'
 import type { DuplicatesProgress, DuplicatesRequest, DuplicatesResult } from './duplicates'
 import type { CategoriesRequest, CategoriesResult } from './categories'
 import type { InsightsRequest, InsightsResult } from './insights'
@@ -24,6 +25,9 @@ export const IPC = {
   pickFolder: 'dialog:pick-folder',
   insightsGet: 'insights:get',
   categoriesGet: 'categories:get',
+  snapshotsList: 'snapshots:list',
+  snapshotsCompare: 'snapshots:compare',
+  snapshotsDelete: 'snapshots:delete',
   duplicatesStart: 'duplicates:start',
   duplicatesCancel: 'duplicates:cancel',
   duplicatesProgress: 'duplicates:progress'
@@ -57,6 +61,10 @@ export interface DiskSweepApi {
   getInsights(request: InsightsRequest): Promise<InsightsResult>
   /** Everything the scan found, split into games, apps, office, media, dev, system… */
   getCategories(request: CategoriesRequest): Promise<CategoriesResult>
+  /** Earlier scans of the same root, newest first (saved automatically after each scan). */
+  listSnapshots(request: SnapshotsListRequest): Promise<SnapshotMeta[]>
+  compareWithSnapshot(request: SnapshotsCompareRequest): Promise<CompareResult>
+  deleteSnapshot(request: SnapshotDeleteRequest): Promise<void>
   /** Finds identical files among the big files of the finished scan. Resolves when done or cancelled. */
   findDuplicates(request: DuplicatesRequest): Promise<DuplicatesResult>
   cancelDuplicates(): Promise<void>

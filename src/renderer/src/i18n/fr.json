@@ -10,7 +10,8 @@
     "settings": "Paramètres",
     "lastScan": "Dernier scan",
     "categories": "Catégories",
-    "duplicates": "Doublons"
+    "duplicates": "Doublons",
+    "compare": "Comparer"
   },
   "home": {
     "title": "Vos disques",
@@ -362,5 +363,27 @@
     "keepOne": "Gardez au moins une copie",
     "capped": "Affichage des {{count}} plus gros groupes.",
     "unreadable": "{{count}} fichier(s) illisible(s), ignoré(s)."
+  },
+  "compare": {
+    "title": "Comparer les scans",
+    "subtitle": "Ce qui a changé dans {{path}} depuis un scan précédent.",
+    "since": "Comparer avec le scan du",
+    "change": "Variation",
+    "before": "Avant",
+    "now": "Maintenant",
+    "empty": "Pas encore de scan précédent de {{path}}. Chaque scan terminé est enregistré automatiquement : relancez un scan plus tard puis revenez ici pour voir ce qui a grossi.",
+    "nothing": "Aucun changement significatif.",
+    "error": "Impossible de comparer ces scans.",
+    "filters": {
+      "all": "Tout",
+      "grew": "A grossi",
+      "shrunk": "A diminué"
+    },
+    "status": {
+      "new": "Nouveau",
+      "grown": "Grossi",
+      "shrunk": "Réduit",
+      "removed": "Supprimé"
+    }
   }
 }

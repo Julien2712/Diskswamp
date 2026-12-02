@@ -26,3 +26,4 @@ export const DownloadIcon = () => (<Icon size={18}><path d="M12 4v11M7 11l5 5 5-
 export const BroomIcon = () => (<Icon size={18}><path d="M19 3l-6 6M10.5 8.5l5 5-3 3a5 5 0 0 1-7 0l-1-1a5 5 0 0 1 0-7z" /><path d="M5 14l3 3" /></Icon>)
 export const GridIcon = () => (<Icon><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></Icon>)
 export const CopyIcon = () => (<Icon><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></Icon>)
+export const CompareIcon = () => (<Icon><path d="M7 4v16M17 4v16" /><path d="M3 8l4-4 4 4M13 16l4 4 4-4" /></Icon>)

@@ -10,7 +10,8 @@
     "settings": "Settings",
     "lastScan": "Last scan",
     "categories": "Categories",
-    "duplicates": "Duplicates"
+    "duplicates": "Duplicates",
+    "compare": "Compare"
   },
   "home": {
     "title": "Your drives",
@@ -362,5 +363,27 @@
     "keepOne": "Keep at least one copy",
     "capped": "Showing the {{count}} biggest groups.",
     "unreadable": "{{count}} file(s) could not be read and were skipped."
+  },
+  "compare": {
+    "title": "Compare scans",
+    "subtitle": "What changed in {{path}} since an earlier scan.",
+    "since": "Compare with the scan from",
+    "change": "Change",
+    "before": "Then",
+    "now": "Now",
+    "empty": "No earlier scan of {{path}} yet. Every finished scan is saved automatically: scan this location again later and come back here to see what grew.",
+    "nothing": "No significant change.",
+    "error": "Could not compare these scans.",
+    "filters": {
+      "all": "All",
+      "grew": "Grew",
+      "shrunk": "Shrunk"
+    },
+    "status": {
+      "new": "New",
+      "grown": "Grew",
+      "shrunk": "Shrunk",
+      "removed": "Removed"
+    }
   }
 }

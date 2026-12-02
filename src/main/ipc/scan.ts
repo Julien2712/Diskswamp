@@ -1,7 +1,7 @@
 import { cpus } from 'node:os'
 import { ipcMain, type BrowserWindow } from 'electron'
 import { IPC } from '@shared/ipc'
-import type { ChildrenRequest, ChildrenResult, NodePathRequest, PathSegment, StartScanResult } from '@shared/scan'
+import type { ChildrenRequest, ChildrenResult, NodePathRequest, PathSegment, ScanSummary, StartScanResult } from '@shared/scan'
 import { chooseConcurrency } from '../scanner/concurrency'
 import { createMftRunner } from '../scanner/mft/mft-runner'
 import { WorkerExecutor } from '../scanner/executor'
@@ -14,6 +14,13 @@ let currentRunning = false
 /** True while the current scan has not finished (its tree is still incomplete). */
 export function isScanRunning(): boolean {
   return currentRunning
+}
+
+const finishedHooks: ((scan: ActiveScan, summary: ScanSummary) => void)[] = []
+
+/** Called after every scan that ends (finished, cancelled or failed). */
+export function onScanFinished(hook: (scan: ActiveScan, summary: ScanSummary) => void): void {
+  finishedHooks.push(hook)
 }
 
 export function getCurrentScan(): ActiveScan | null {
@@ -46,6 +53,13 @@ export function registerScanIpc(
     void scan.done.then((summary) => {
       if (current === scan) currentRunning = false
       send(IPC.scanDone, summary)
+      for (const hook of finishedHooks) {
+        try {
+          hook(scan, summary)
+        } catch {
+          // a failing hook must never break scanning
+        }
+      }
     })
     return { scanId: scan.scanId, rootNodeId: scan.store.rootId, rootPath }
   })
