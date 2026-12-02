@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { expandTemplate } from '../src/main/insights/caches-catalog'
-import { computeInsights, DEFAULT_LIMITS, findByPattern, type InsightsOptions } from '../src/main/insights/insights'
+import { isUserContent, computeInsights, DEFAULT_LIMITS, findByPattern, type InsightsOptions } from '../src/main/insights/insights'
 import { InlineExecutor } from '../src/main/scanner/executor'
 import { ScanManager } from '../src/main/scanner/scan-manager'
 import type { TreeStore } from '../src/main/scanner/tree-store'
@@ -160,5 +160,17 @@ describe('forgotten big files', () => {
     const { forgotten } = computeInsights(store, options({ forgottenMinBytes: 3 * MB, forgottenDays: 365 }))
     expect(forgotten.files.map((f) => f.name)).toEqual(['old.iso', 'old-film.mkv'])
     expect(forgotten.total).toBe(9 * MB)
+  })
+})
+
+describe('isUserContent', () => {
+  it('judges system folders below the scan root, not above it', () => {
+    // A scan rooted inside AppData\Local\Temp must not treat everything as system content.
+    expect(isUserContent('C:\\Users\\u\\AppData\\Local\\Temp\\scan\\movie.mkv', 'movie.mkv', 'C:\\Users\\u\\AppData\\Local\\Temp\\scan')).toBe(true)
+    expect(isUserContent('C:\\Users\\u\\AppData\\Local\\x\\a.bin', 'a.bin', 'C:\\')).toBe(false)
+    expect(isUserContent('C:\\Windows\\big.dll', 'big.dll', 'C:\\')).toBe(false)
+    expect(isUserContent('/var/folders/x/movie.mkv', 'movie.mkv', '/var/folders/x')).toBe(true)
+    expect(isUserContent('/usr/lib/a.so', 'a.so', '/')).toBe(false)
+    expect(isUserContent('C:\\pagefile.sys', 'pagefile.sys', 'C:\\')).toBe(false)
   })
 })

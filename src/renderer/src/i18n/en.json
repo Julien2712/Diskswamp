@@ -9,7 +9,8 @@
     "insights": "Insights",
     "settings": "Settings",
     "lastScan": "Last scan",
-    "categories": "Categories"
+    "categories": "Categories",
+    "duplicates": "Duplicates"
   },
   "home": {
     "title": "Your drives",
@@ -332,5 +333,34 @@
     "permanent": "Delete permanently instead of using the recycle bin (faster for big caches, cannot be undone)",
     "confirm": "Clean now",
     "done": "{{size}} freed. {{failed}} item(s) could not be removed (in use)."
+  },
+  "duplicates": {
+    "title": "Duplicate files",
+    "subtitle": "Identical files taking space more than once.",
+    "intro": "Compares the big files of this scan (1 MB and up): same size, then same content (SHA-256). System and program folders are ignored, and hard links are not counted. Nothing is deleted without your confirmation.",
+    "start": "Find duplicates",
+    "again": "Search again",
+    "cancelled": "Search cancelled.",
+    "error": "The search failed.",
+    "none": "No duplicates found. 🎉",
+    "phase": {
+      "listing": "Listing files…",
+      "sizes": "Comparing sizes…",
+      "partial": "Quick check of file contents…",
+      "full": "Verifying identical contents…"
+    },
+    "reclaimable": "Recoverable space",
+    "groupsLabel": "Groups",
+    "keep": "Keep:",
+    "oldest": "Oldest",
+    "newest": "Newest",
+    "shortest": "Shortest path",
+    "clear": "Clear",
+    "delete": "Move {{count}} to trash ({{size}})",
+    "copies": "{{count}} identical copies",
+    "wasted": "{{size}} wasted",
+    "keepOne": "Keep at least one copy",
+    "capped": "Showing the {{count}} biggest groups.",
+    "unreadable": "{{count}} file(s) could not be read and were skipped."
   }
 }

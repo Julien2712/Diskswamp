@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { IPC, type DiskSweepApi } from '@shared/ipc'
+import type { DuplicatesProgress } from '@shared/duplicates'
 import type { ScanProgress, ScanSummary } from '@shared/scan'
 
 function subscribe<T>(channel: string, callback: (payload: T) => void): () => void {
@@ -25,7 +26,10 @@ const api: DiskSweepApi = {
   copyText: (text) => ipcRenderer.invoke(IPC.copyText, text),
   pickFolder: () => ipcRenderer.invoke(IPC.pickFolder),
   getInsights: (request) => ipcRenderer.invoke(IPC.insightsGet, request),
-  getCategories: (request) => ipcRenderer.invoke(IPC.categoriesGet, request)
+  getCategories: (request) => ipcRenderer.invoke(IPC.categoriesGet, request),
+  findDuplicates: (request) => ipcRenderer.invoke(IPC.duplicatesStart, request),
+  cancelDuplicates: () => ipcRenderer.invoke(IPC.duplicatesCancel),
+  onDuplicatesProgress: (callback) => subscribe<DuplicatesProgress>(IPC.duplicatesProgress, callback)
 }
 
 contextBridge.exposeInMainWorld('api', api)

@@ -9,7 +9,8 @@
     "insights": "Analyses",
     "settings": "Paramètres",
     "lastScan": "Dernier scan",
-    "categories": "Catégories"
+    "categories": "Catégories",
+    "duplicates": "Doublons"
   },
   "home": {
     "title": "Vos disques",
@@ -332,5 +333,34 @@
     "permanent": "Supprimer définitivement au lieu d'utiliser la corbeille (plus rapide pour les gros caches, irréversible)",
     "confirm": "Nettoyer maintenant",
     "done": "{{size}} libérés. {{failed}} élément(s) n'ont pas pu être supprimés (en cours d'utilisation)."
+  },
+  "duplicates": {
+    "title": "Fichiers en double",
+    "subtitle": "Fichiers identiques qui prennent la place plusieurs fois.",
+    "intro": "Compare les gros fichiers de ce scan (1 Mo et plus) : même taille, puis même contenu (SHA-256). Les dossiers système et programmes sont ignorés et les liens physiques ne comptent pas. Rien n'est supprimé sans votre confirmation.",
+    "start": "Chercher les doublons",
+    "again": "Relancer la recherche",
+    "cancelled": "Recherche annulée.",
+    "error": "La recherche a échoué.",
+    "none": "Aucun doublon trouvé. 🎉",
+    "phase": {
+      "listing": "Liste des fichiers…",
+      "sizes": "Comparaison des tailles…",
+      "partial": "Vérification rapide des contenus…",
+      "full": "Vérification des contenus identiques…"
+    },
+    "reclaimable": "Espace récupérable",
+    "groupsLabel": "Groupes",
+    "keep": "Garder :",
+    "oldest": "Le plus ancien",
+    "newest": "Le plus récent",
+    "shortest": "Chemin le plus court",
+    "clear": "Tout décocher",
+    "delete": "Mettre {{count}} à la corbeille ({{size}})",
+    "copies": "{{count}} copies identiques",
+    "wasted": "{{size}} gaspillés",
+    "keepOne": "Gardez au moins une copie",
+    "capped": "Affichage des {{count}} plus gros groupes.",
+    "unreadable": "{{count}} fichier(s) illisible(s), ignoré(s)."
   }
 }

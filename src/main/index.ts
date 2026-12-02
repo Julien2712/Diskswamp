@@ -7,6 +7,7 @@ import scanWorkerPath from './scanner/scan-worker?modulePath'
 import mftWorkerPath from './scanner/mft/mft-worker?modulePath'
 import { registerElevateIpc } from './ipc/elevate'
 import { registerCategoriesIpc } from './ipc/categories'
+import { registerDuplicatesIpc } from './ipc/duplicates'
 import { registerInsightsIpc } from './ipc/insights'
 import { registerItemsIpc } from './ipc/items'
 
@@ -69,6 +70,7 @@ function registerIpc(): void {
   registerItemsIpc()
   registerInsightsIpc()
   registerCategoriesIpc()
+  registerDuplicatesIpc(() => mainWindow)
 }
 
 void app.whenReady().then(() => {

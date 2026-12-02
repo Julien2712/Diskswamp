@@ -16,7 +16,16 @@ export async function launchApp(): Promise<LaunchedApp> {
   const args = ['.', `--user-data-dir=${userData}`]
   // CI runners have no GPU: skip the GPU process instead of letting it fail (and flake) at startup.
   if (process.env['CI']) args.push('--no-sandbox', '--disable-gpu')
-  const app = await electron.launch({ args })
+  // CI sometimes fails with ETXTBSY ("text file busy") right after the Electron binary was extracted: retry.
+  let app: ElectronApplication | undefined
+  for (let attempt = 1; !app; attempt++) {
+    try {
+      app = await electron.launch({ args })
+    } catch (error) {
+      if (attempt >= 4 || !String(error).includes('ETXTBSY')) throw error
+      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt))
+    }
+  }
   return {
     app,
     close: async () => {

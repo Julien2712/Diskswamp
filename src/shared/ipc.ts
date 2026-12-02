@@ -2,6 +2,7 @@ import type {
   ChildrenRequest, ChildrenResult, DeleteRequest, DeleteResult, NodePathRequest, PathRequest, PathSegment,
   ScanProgress, ScanSummary, StartScanResult
 } from './scan'
+import type { DuplicatesProgress, DuplicatesRequest, DuplicatesResult } from './duplicates'
 import type { CategoriesRequest, CategoriesResult } from './categories'
 import type { InsightsRequest, InsightsResult } from './insights'
 import type { DriveInfo } from './types'
@@ -22,7 +23,10 @@ export const IPC = {
   copyText: 'clipboard:write',
   pickFolder: 'dialog:pick-folder',
   insightsGet: 'insights:get',
-  categoriesGet: 'categories:get'
+  categoriesGet: 'categories:get',
+  duplicatesStart: 'duplicates:start',
+  duplicatesCancel: 'duplicates:cancel',
+  duplicatesProgress: 'duplicates:progress'
 } as const
 
 export interface AppInfo {
@@ -53,6 +57,10 @@ export interface DiskSweepApi {
   getInsights(request: InsightsRequest): Promise<InsightsResult>
   /** Everything the scan found, split into games, apps, office, media, dev, system… */
   getCategories(request: CategoriesRequest): Promise<CategoriesResult>
+  /** Finds identical files among the big files of the finished scan. Resolves when done or cancelled. */
+  findDuplicates(request: DuplicatesRequest): Promise<DuplicatesResult>
+  cancelDuplicates(): Promise<void>
+  onDuplicatesProgress(callback: (progress: DuplicatesProgress) => void): () => void
   /** Native folder picker; null when cancelled. */
   pickFolder(): Promise<string | null>
   /** Windows only: restarts the app with administrator rights. Resolves false if refused/unavailable. */

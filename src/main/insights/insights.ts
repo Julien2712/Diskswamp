@@ -168,10 +168,19 @@ const NOT_USER_CONTENT = [
 ]
 const SYSTEM_FILE_NAMES = new Set(['pagefile.sys', 'hiberfil.sys', 'swapfile.sys'])
 
-export function isUserContent(path: string, name: string): boolean {
+/**
+ * True when `path` looks like the user's own content. System and program folders are recognised by
+ * their position *below the scan root*, so scanning a folder that merely sits under e.g. a temp or
+ * AppData directory is not wrongly treated as system content.
+ */
+export function isUserContent(path: string, name: string, rootPath = ''): boolean {
   if (SYSTEM_FILE_NAMES.has(name.toLowerCase())) return false
-  const normalized = path.replace(/\\/g, '/').replace(/^[a-z]:/i, '').toLowerCase()
-  return !NOT_USER_CONTENT.some((pattern) => pattern.test(normalized))
+  const normalize = (p: string): string => p.replace(/\\/g, '/').replace(/^[a-z]:/i, '').replace(/\/+$/, '').toLowerCase()
+  const root = normalize(rootPath)
+  let relative = normalize(path)
+  if (root && (relative === root || relative.startsWith(root + '/'))) relative = relative.slice(root.length)
+  if (!relative.startsWith('/')) relative = '/' + relative
+  return !NOT_USER_CONTENT.some((pattern) => pattern.test(relative))
 }
 
 export function findForgottenFiles(store: TreeStore, options: InsightsOptions): ForgottenInsight {
@@ -184,7 +193,7 @@ export function findForgottenFiles(store: TreeStore, options: InsightsOptions): 
     for (const file of node.bigFiles) {
       if (file.size < options.forgottenMinBytes || file.mtimeMs <= 0 || file.mtimeMs >= limit) continue
       const path = join(store.getPath(node.id), file.name)
-      if (!isUserContent(path, file.name)) continue
+      if (!isUserContent(path, file.name, store.rootPath)) continue
       found.push({ path, name: file.name, kind: 'file', size: file.size, items: 1, mtimeMs: file.mtimeMs })
     }
     stack.push(...node.childIds)
