@@ -4,6 +4,7 @@ import { AppsIcon, BoltIcon, CompareIcon, CopyIcon, DriveIcon, FolderIcon, GridI
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { useScan } from '../hooks/ScanContext'
+import { UpdateBanner } from '../components/UpdateBanner'
 import { Compare } from '../pages/Compare'
 import { Programs } from '../pages/Programs'
 import { Startup } from '../pages/Startup'
@@ -80,6 +81,7 @@ export function App() {
         </div>
       </aside>
       <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <UpdateBanner />
         <div key={location.pathname} className="page-enter flex min-h-0 flex-1 flex-col">
           <Routes>
             <Route path="/" element={<Home />} />

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import type { AppInfo } from '@shared/ipc'
 import { DriveCard, Ring } from '../components/DriveCard'
+import { UPDATE_CHECK_KEY, updateCheckEnabled } from '../components/UpdateBanner'
 import { AppsIcon, BoltIcon, CompareIcon, CopyIcon, FolderIcon, GridIcon, RefreshIcon, SparklesIcon } from '../components/Icons'
 import { useScan } from '../hooks/ScanContext'
 import { useDrives } from '../hooks/useDrives'
@@ -38,6 +39,7 @@ export function Home() {
     })
   }
 
+  const [checkUpdates, setCheckUpdates] = useState(updateCheckEnabled)
   const tools: { to: string; icon: ReactNode; name: string; desc: string; id: string; tone: string; needsScan: boolean }[] = [
     { to: '/explorer', icon: <FolderIcon />, name: t('home.tools.explorer.name'), desc: t('home.tools.explorer.desc'), id: 'tool-explorer', tone: 'bg-accent-soft text-accent', needsScan: true },
     { to: '/categories', icon: <GridIcon />, name: t('home.tools.categories.name'), desc: t('home.tools.categories.desc'), id: 'tool-categories', tone: 'bg-ok-soft text-ok', needsScan: true },
@@ -143,9 +145,19 @@ export function Home() {
       </div>
 
       {info && (
-        <p className="text-xs text-muted" data-testid="app-version">
-          {t('home.version', { version: info.version, platform: info.platform })}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+          <p data-testid="app-version">{t('home.version', { version: info.version, platform: info.platform })}</p>
+          <label className="flex cursor-pointer items-center gap-2">
+            <input
+              type="checkbox" data-testid="update-check-toggle" checked={checkUpdates}
+              onChange={(e) => {
+                setCheckUpdates(e.target.checked)
+                try { localStorage.setItem(UPDATE_CHECK_KEY, e.target.checked ? 'on' : 'off') } catch { /* no storage */ }
+              }}
+            />
+            {t('update.toggle')}
+          </label>
+        </div>
       )}
     </section>
   )

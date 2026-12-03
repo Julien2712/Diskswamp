@@ -9,6 +9,7 @@ import { registerElevateIpc } from './ipc/elevate'
 import { registerCategoriesIpc } from './ipc/categories'
 import { registerDuplicatesIpc } from './ipc/duplicates'
 import { registerProgramsIpc } from './ipc/programs'
+import { checkForUpdate } from './update/update'
 import { registerStartupIpc } from './ipc/startup'
 import { registerSnapshotsIpc } from './ipc/snapshots'
 import { registerInsightsIpc } from './ipc/insights'
@@ -67,6 +68,7 @@ function registerIpc(): void {
     IPC.appInfo,
     (): AppInfo => ({ name: app.getName(), version: app.getVersion(), platform: process.platform })
   )
+  ipcMain.handle(IPC.updateCheck, () => checkForUpdate(app.getVersion()))
   registerDrivesIpc()
   registerScanIpc(() => mainWindow, scanWorkerPath, mftWorkerPath)
   registerElevateIpc()

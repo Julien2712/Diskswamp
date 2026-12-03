@@ -486,5 +486,11 @@
       "task": "A scheduled task that runs at login.",
       "service": "A background service started with Windows. Disabling sets it to manual start."
     }
+  },
+  "update": {
+    "available": "DiskSweep {{latest}} is available (you have {{current}}).",
+    "download": "Download",
+    "later": "Later",
+    "toggle": "Check for updates at startup (contacts GitHub only for the version number)"
   }
 }

@@ -486,5 +486,11 @@
       "task": "Une tâche planifiée exécutée à l'ouverture de session.",
       "service": "Un service lancé avec Windows. Le désactiver le passe en démarrage manuel."
     }
+  },
+  "update": {
+    "available": "DiskSweep {{latest}} est disponible (vous avez la {{current}}).",
+    "download": "Télécharger",
+    "later": "Plus tard",
+    "toggle": "Vérifier les mises à jour au démarrage (contacte GitHub uniquement pour le numéro de version)"
   }
 }
