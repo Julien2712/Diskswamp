@@ -1,6 +1,7 @@
 import { extname } from 'node:path'
 import { CATEGORY_IDS, type CategoriesResult, type CategoryId, type CategoryItem, type CategorySummary } from '@shared/categories'
 import type { DirNode, TreeStore } from '../scanner/tree-store'
+import { gameLibraryAt, isPlatformFolder, platformOfTitle } from './games'
 
 export interface CategorizeOptions {
   /** Max items kept per category (largest first). */
@@ -26,7 +27,7 @@ const SYSTEM_FILES = new Set(['pagefile.sys', 'hiberfil.sys', 'swapfile.sys', 'd
 
 /** Keywords of installed program folder names → category. First match wins, so keep specific ones first. */
 const NAME_KEYWORDS: [RegExp, CategoryId][] = [
-  [/steam|epic games|epicgames|riot|valorant|league of legends|battle\.net|blizzard|ubisoft|ea games|electronic arts|\borigin\b|gog|rockstar|minecraft|xbox|fortnite|roblox|genshin|call of duty|counter-strike|dota|apex|cyberpunk|witcher|elden|baldur|hogwarts|gta|fifa|forza|diablo|overwatch|warcraft|battlefield|palworld|lethal company|rocket league/, 'games'],
+  [/steam|epic games|epicgames|\briot\b|valorant|league of legends|battle\.net|blizzard|ubisoft|ea games|electronic arts|\borigin\b|\bgog\b|rockstar|minecraft|xbox|fortnite|roblox|genshin|call of duty|counter-strike|\bdota\b|\bapex\b|cyberpunk|witcher|elden|baldur|hogwarts|\bgta\b|fifa|forza|diablo|overwatch|warcraft|battlefield|palworld|lethal company|rocket league|hearthstone|starcraft|honkai|hoyoplay|amazon games|curseforge/, 'games'],
   [/photoshop|lightroom|illustrator|gimp|affinity|paint\.net|krita|figma|canva|blender/, 'pictures'],
   [/premiere|after effects|davinci|obs|vlc|handbrake|camtasia|filmora|capcut|kdenlive|shotcut|plex|kodi/, 'videos'],
   [/spotify|audacity|fl studio|ableton|itunes|musicbee|foobar|deezer/, 'music'],
@@ -47,29 +48,24 @@ export function categoryOfFile(name: string): CategoryId | null {
   return EXTENSIONS[extension] ?? null
 }
 
-/** Folders whose direct children are each an installed program/game. `defaultCategory` when no keyword matches. */
+/** Folders whose direct children are each an installed program, with the category used when no keyword matches. */
 const CONTAINERS: [RegExp, CategoryId][] = [
-  [/\/steamapps\/common$/, 'games'],
-  [/\/(epic games|xboxgames|riot games|ea games|gog galaxy\/games|ubisoft game launcher\/games|battle\.net\/games|origin games|games)$/, 'games'],
   [/\/program files( \(x86\))?$/, 'apps'],
   [/\/appdata\/local\/programs$/, 'apps'],
   [/\/applications$/, 'apps']
 ]
 
 /** Last names of the patterns above: spares most folders the regular expressions. */
-const CONTAINER_NAMES = new Set([
-  'common', 'epic games', 'xboxgames', 'riot games', 'ea games', 'games', 'origin games',
-  'program files', 'program files (x86)', 'programs', 'applications'
-])
+const CONTAINER_NAMES = new Set(['program files', 'program files (x86)', 'programs', 'applications'])
 
-/** Game launchers found inside such a container: open them to list each game, not one block named after the launcher. */
-const GAME_LIBRARIES = new Set(['steam', 'steamlibrary', 'steamapps', 'epic games', 'riot games', 'ea games', 'gog galaxy', 'ubisoft', 'ubisoft game launcher', 'xboxgames', 'origin games', 'battle.net'])
+/** Unreal Engine versions are installed next to Epic's games. */
+const ENGINE = /^ue_\d/
 
 /** Folders that count as one whole item, whatever is inside. `atRoot` rules only apply right under a drive root. */
 const WHOLE_BY_NAME: Record<string, CategoryId> = {
   node_modules: 'dev', '.git': 'dev', '.gradle': 'dev', '.m2': 'dev', '.cargo': 'dev', '.rustup': 'dev', __pycache__: 'dev', '.venv': 'dev', venv: 'dev',
   '.cache': 'caches', cache: 'caches', caches: 'caches', temp: 'caches', tmp: 'caches', crashdumps: 'caches', gpucache: 'caches', 'code cache': 'caches',
-  '.npm': 'caches', '.nuget': 'caches', '.docker': 'dev', '.minecraft': 'games', '.steam': 'games', '$recycle.bin': 'system', '.trash': 'caches'
+  '.npm': 'caches', '.nuget': 'caches', '.docker': 'dev', '.steam': 'games', '$recycle.bin': 'system', '.trash': 'caches'
 }
 const WHOLE_AT_ROOT: Record<string, CategoryId> = {
   windows: 'system', 'windows.old': 'system', programdata: 'system', 'system volume information': 'system', recovery: 'system',
@@ -83,7 +79,8 @@ const CONTEXT_BY_NAME: Record<string, CategoryId> = {
   pictures: 'pictures', images: 'pictures', photos: 'pictures', 'camera roll': 'pictures', screenshots: 'pictures',
   videos: 'videos', movies: 'videos', films: 'videos', captures: 'videos',
   music: 'music', musique: 'music',
-  documents: 'office'
+  documents: 'office',
+  'my games': 'games', 'saved games': 'games'
 }
 
 interface Acc {
@@ -111,8 +108,8 @@ export function categorize(store: TreeStore, options: CategorizeOptions = DEFAUL
     if (item) a.items.push(item)
   }
 
-  const wholeDir = (node: DirNode, path: string, category: CategoryId): void => {
-    add(category, { path, name: node.name, kind: 'dir', size: node.size, items: node.files, mtimeMs: null }, node.size, node.files)
+  const wholeDir = (node: DirNode, path: string, category: CategoryId, platform?: string | null): void => {
+    add(category, { path, name: node.name, kind: 'dir', size: node.size, items: node.files, mtimeMs: null, ...(platform ? { platform } : {}) }, node.size, node.files)
   }
 
   const visit = (node: DirNode, path: string, normalized: string, depth: number, context: CategoryId): void => {
@@ -123,14 +120,21 @@ export function categorize(store: TreeStore, options: CategorizeOptions = DEFAUL
     }
     if (node.smallCount > 0) add(context, null, node.smallBytes, node.smallCount)
 
+    const library = gameLibraryAt(normalized)
     const container = CONTAINER_NAMES.has(normalized.slice(normalized.lastIndexOf('/') + 1)) ? CONTAINERS.find(([pattern]) => pattern.test(normalized)) : undefined
     for (const childId of node.childIds) {
       const child = store.nodes[childId]
       if (!child || child.removed) continue
       const lower = child.name.toLowerCase()
       const childPath = join(path, child.name)
-      if (container && GAME_LIBRARIES.has(lower)) {
-        visit(child, childPath, `${normalized}/${lower}`, depth + 1, 'games')
+      const childNormalized = `${normalized}/${lower}`
+      if (isPlatformFolder(lower) || (!library && gameLibraryAt(childNormalized))) {
+        visit(child, childPath, childNormalized, depth + 1, 'games')
+        continue
+      }
+      const platform = platformOfTitle(lower)
+      if (library || platform) {
+        wholeDir(child, childPath, library && ENGINE.test(lower) ? 'dev' : 'games', library?.platform ?? platform)
         continue
       }
       if (container) {
@@ -142,7 +146,7 @@ export function categorize(store: TreeStore, options: CategorizeOptions = DEFAUL
         wholeDir(child, childPath, whole)
         continue
       }
-      visit(child, childPath, `${normalized}/${lower}`, depth + 1, CONTEXT_BY_NAME[lower] ?? context)
+      visit(child, childPath, childNormalized, depth + 1, CONTEXT_BY_NAME[lower] ?? context)
     }
   }
 

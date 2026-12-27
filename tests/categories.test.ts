@@ -72,10 +72,65 @@ describe('categorize', () => {
   it('lists a game as one folder item and sorts categories by size', () => {
     const games = result.categories.find((c) => c.id === 'games')
     expect(games?.items).toHaveLength(1)
-    expect(games?.items[0]).toMatchObject({ name: 'Cool Game', kind: 'dir', size: 3 * MB })
+    expect(games?.items[0]).toMatchObject({ name: 'Cool Game', kind: 'dir', size: 3 * MB, platform: 'Steam' })
     const sizes = result.categories.filter((c) => c.id !== 'other').map((c) => c.size)
     expect(sizes).toEqual([...sizes].sort((a, b) => b - a))
     expect(result.categories.at(-1)?.id).toBe('other')
+  })
+})
+
+describe('game platforms', () => {
+  /** Builds a tree holding one 1 MB file in each given folder, and returns "category|platform|name" per folder. */
+  const classify = (paths: string[], rootPath = 'C:\\'): string[] => {
+    const store = new TreeStore(rootPath)
+    interface Dir { [name: string]: Dir }
+    const tree: Dir = {}
+    for (const path of paths) path.split('/').reduce((dir, name) => (dir[name] ??= {}), tree)
+    const add = (id: number, dir: Dir): void => {
+      const subdirs = Object.keys(dir)
+      const leaf = subdirs.length === 0
+      const ids = store.applyResult({ id, subdirs, bigFiles: [], smallBytes: leaf ? MB : 0, smallCount: leaf ? 1 : 0, fileCount: leaf ? 1 : 0, totalBytes: leaf ? MB : 0, skippedFiles: 0 })
+      ids.forEach((childId, i) => add(childId, dir[subdirs[i] as string] as Dir))
+    }
+    add(0, tree)
+    const r = categorize(store)
+    expect(r.categories.reduce((n, c) => n + c.size, 0)).toBe(r.totalSize)
+    return r.categories.flatMap((c) => c.items.map((i) => `${c.id}|${i.platform ?? ''}|${i.name}`)).sort()
+  }
+
+  it.each([
+    ['Program Files (x86)/Steam/steamapps/common/Portal', 'Steam', 'Portal'],
+    ['SteamLibrary/steamapps/common/Portal', 'Steam', 'Portal'],
+    ['Program Files/Epic Games/Fortnite', 'Epic Games', 'Fortnite'],
+    ['Riot Games/VALORANT', 'Riot Games', 'VALORANT'],
+    ['Program Files (x86)/Ubisoft/Ubisoft Game Launcher/games/Far Cry 6', 'Ubisoft', 'Far Cry 6'],
+    ['Program Files/EA Games/FC 26', 'EA', 'FC 26'],
+    ['Program Files (x86)/Origin Games/The Sims 4', 'EA', 'The Sims 4'],
+    ['Program Files (x86)/World of Warcraft', 'Battle.net', 'World of Warcraft'],
+    ['Program Files (x86)/Hearthstone', 'Battle.net', 'Hearthstone'],
+    ['XboxGames/Halo Infinite', 'Xbox', 'Halo Infinite'],
+    ['Program Files (x86)/GOG Galaxy/Games/Gwent', 'GOG', 'Gwent'],
+    ['GOG Games/Gwent', 'GOG', 'Gwent'],
+    ['Program Files/Rockstar Games/Grand Theft Auto V', 'Rockstar Games', 'Grand Theft Auto V'],
+    ['Program Files/HoYoPlay/games/Genshin Impact game', 'HoYoPlay', 'Genshin Impact game'],
+    ['Amazon Games/Library/Lost Ark', 'Amazon Games', 'Lost Ark'],
+    ['Users/u/AppData/Local/Roblox', 'Roblox', 'Roblox'],
+    ['Users/u/AppData/Roaming/.minecraft', 'Minecraft', '.minecraft'],
+    ['Jeux/Riot Games/League of Legends', 'Riot Games', 'League of Legends'],
+    ['Jeux/Mon Jeu', '', 'Mon Jeu'],
+    ['Program Files/Games/Old Game', '', 'Old Game']
+  ])('%s', (path, platform, name) => {
+    expect(classify([path])).toEqual([`games|${platform}|${name}`])
+  })
+
+  it('works when the library itself is what was scanned', () => {
+    expect(classify(['Rocket League'], 'D:\\Epic Games')).toEqual(['games|Epic Games|Rocket League'])
+  })
+
+  it('is not fooled by names that look like something else', () => {
+    // A game stays a game even when it is called like a dev tool; Unreal Engine is a dev tool even at Epic's.
+    expect(classify(['SteamLibrary/steamapps/common/Rust', 'Program Files/Epic Games/UE_5.5'])).toEqual(['dev|Epic Games|UE_5.5', 'games|Steam|Rust'])
+    expect(classify(['Program Files/Patriot Viper'])).toEqual(['apps||Patriot Viper'])
   })
 })
 

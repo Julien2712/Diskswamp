@@ -334,7 +334,7 @@
       "other": "Autres"
     },
     "hints": {
-      "games": "Steam, Epic, Riot et autres bibliothèques de jeux.",
+      "games": "Steam, Epic, Riot, Ubisoft, EA, Battle.net, Xbox, GOG, Rockstar et autres.",
       "apps": "Programmes installés et installateurs.",
       "office": "Suites bureautiques, PDF, textes et tableurs.",
       "pictures": "Photos et images.",
@@ -345,7 +345,8 @@
       "caches": "Régénérés par vos applications.",
       "system": "Windows, pilotes, fichier d'échange, hibernation.",
       "other": "Fichiers non classés."
-    }
+    },
+    "platforms": "Plateformes de jeux"
   },
   "cleanup": {
     "title": "Nettoyer les caches sûrs",

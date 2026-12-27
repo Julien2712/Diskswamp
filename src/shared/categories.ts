@@ -11,6 +11,8 @@ export interface CategoryItem {
   /** Files inside (folders) or 1. */
   items: number
   mtimeMs: number | null
+  /** Game platform (Steam, Riot Games…), when known. */
+  platform?: string
 }
 
 export interface CategorySummary {

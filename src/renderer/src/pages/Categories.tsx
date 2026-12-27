@@ -1,13 +1,24 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import type { CategoriesResult, CategoryId } from '@shared/categories'
+import type { CategoriesResult, CategoryId, CategoryItem } from '@shared/categories'
 import type { StartScanResult } from '@shared/scan'
 import { useScan } from '../hooks/ScanContext'
 import { useDeleteFlow } from '../hooks/useDeleteFlow'
 import { FileIcon, FolderIcon, TrashIcon } from '../components/Icons'
 import { CATEGORY_COLORS } from '../lib/categories'
 import { formatBytes } from '../lib/format'
+
+/** Filter key for games whose platform is unknown. */
+const NO_PLATFORM = ''
+
+/** Space used per platform, largest first; empty when no item has one. */
+function groupByPlatform(items: CategoryItem[]): [string, number][] {
+  if (!items.some((i) => i.platform)) return []
+  const sizes = new Map<string, number>()
+  for (const i of items) sizes.set(i.platform ?? NO_PLATFORM, (sizes.get(i.platform ?? NO_PLATFORM) ?? 0) + i.size)
+  return [...sizes].sort((a, b) => b[1] - a[1])
+}
 
 export function Categories() {
   const { t } = useTranslation()
@@ -29,6 +40,7 @@ function CategoriesContent({ scan }: { scan: StartScanResult }) {
   const [data, setData] = useState<CategoriesResult | null>(null)
   const [failed, setFailed] = useState(false)
   const [selectedId, setSelectedId] = useState<CategoryId | null>(null)
+  const [platform, setPlatform] = useState<string | null>(null)
   const locale = i18n.language
   const flow = useDeleteFlow(scan.scanId)
 
@@ -47,6 +59,10 @@ function CategoriesContent({ scan }: { scan: StartScanResult }) {
   if (!data) return <p className="text-muted">{t('explorer.loading')}</p>
 
   const selected = data.categories.find((c) => c.id === selectedId) ?? data.categories[0]
+  const platforms = groupByPlatform(selected?.items ?? [])
+  // Ignored when the list shown has no such platform (another category, or its last game was deleted).
+  const shown = platforms.some(([name]) => name === platform) ? platform : null
+  const items = (selected?.items ?? []).filter((i) => shown === null || (i.platform ?? NO_PLATFORM) === shown)
   const total = Math.max(1, data.totalSize)
 
   return (
@@ -120,14 +136,31 @@ function CategoriesContent({ scan }: { scan: StartScanResult }) {
               </div>
             </div>
 
+            {platforms.length > 1 && (
+              <div className="flex flex-wrap gap-1.5 border-b border-line px-4 py-3 sm:px-5" role="group" aria-label={t('categories.platforms')} data-testid="platforms">
+                {platforms.map(([name, size]) => (
+                  <button
+                    key={name} type="button" aria-pressed={shown === name} onClick={() => setPlatform(shown === name ? null : name)}
+                    className={`rounded-lg border px-2.5 py-1 text-xs transition-colors ${shown === name ? 'border-accent bg-accent-soft text-accent' : 'border-line hover:bg-panel2'}`}
+                  >
+                    <span className="font-medium">{name === NO_PLATFORM ? t('categories.names.other') : name}</span>{' '}
+                    <span className="tabular-nums opacity-75">{formatBytes(size, locale)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto px-2 sm:px-3">
-              {selected.items.map((item) => {
+              {items.map((item) => {
                 const share = Math.min(100, (item.size / Math.max(1, selected.size)) * 100)
                 return (
                   <li key={item.path} className="group flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm hover:bg-panel2" data-testid="category-item">
                     <span className="shrink-0 text-muted" aria-hidden="true">{item.kind === 'dir' ? <FolderIcon /> : <FileIcon />}</span>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-medium" title={item.path}>{item.name}</div>
+                      <div className="flex items-center gap-2">
+                        <span className="truncate font-medium" title={item.path}>{item.name}</span>
+                        {item.platform && <span className="shrink-0 rounded bg-panel2 px-1.5 py-0.5 text-[11px] font-medium text-muted group-hover:bg-line" data-testid="platform">{item.platform}</span>}
+                      </div>
                       <div className="truncate text-xs text-muted" title={item.path}>{item.path}</div>
                       <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-panel2 group-hover:bg-line" aria-hidden="true">
                         <div className="h-full rounded-full" style={{ width: `${share}%`, background: CATEGORY_COLORS[selected.id] }} />
