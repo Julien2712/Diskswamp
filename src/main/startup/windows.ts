@@ -9,6 +9,7 @@ const PS = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Com
 const LIST_SCRIPT = `
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $ErrorActionPreference = 'SilentlyContinue'
+$kept = @($env:DS_KEPT -split '\\|' | Where-Object { $_ })
 $out = New-Object System.Collections.ArrayList
 $base = 'Software\\Microsoft\\Windows\\CurrentVersion'
 function Approved($hive, $sub, $name) {
@@ -30,14 +31,18 @@ Get-ScheduledTask | Where-Object { $_.TaskPath -notlike '\\Microsoft\\*' -and ($
   $a = $_.Actions | Select-Object -First 1
   [void]$out.Add([pscustomobject]@{ source='task'; scope='machine'; name=$_.TaskName; command=("$($a.Execute) $($a.Arguments)").Trim(); path=$_.TaskPath; state=[string]$_.State })
 }
-Get-CimInstance Win32_Service | Where-Object { $_.StartMode -eq 'Auto' -and $_.PathName -and $_.PathName -notmatch '(?i)\\\\Windows\\\\' -and $_.PathName -notmatch '(?i)svchost' } | ForEach-Object {
+Get-CimInstance Win32_Service | Where-Object { ($_.StartMode -eq 'Auto' -or $kept -contains $_.Name) -and $_.PathName -and $_.PathName -notmatch '(?i)\\\\Windows\\\\' -and $_.PathName -notmatch '(?i)svchost' } | ForEach-Object {
   [void]$out.Add([pscustomobject]@{ source='service'; scope='machine'; name=$(if ($_.DisplayName) { $_.DisplayName } else { $_.Name }); command=$_.PathName; path=$_.Name; state=$_.StartMode })
 }
 ConvertTo-Json -InputObject @($out) -Depth 4 -Compress
 `
 
-export async function listWindowsStartup(): Promise<{ item: StartupItem; target: StartupTarget }[]> {
-  const { stdout } = await run('powershell.exe', [...PS, LIST_SCRIPT], { maxBuffer: 32 * 1024 * 1024, windowsHide: true, timeout: 60_000 })
+/** `keptServices`: services DiskSweep switched to manual start, still listed so they can be switched back on. */
+export async function listWindowsStartup(keptServices: string[] = []): Promise<{ item: StartupItem; target: StartupTarget }[]> {
+  const { stdout } = await run('powershell.exe', [...PS, LIST_SCRIPT], {
+    maxBuffer: 32 * 1024 * 1024, windowsHide: true, timeout: 60_000,
+    env: { ...process.env, DS_KEPT: keptServices.join('|') }
+  })
   const data = JSON.parse(stdout.replace(/^\uFEFF/, '') || '[]') as RawStartup | RawStartup[]
   return parseStartup(Array.isArray(data) ? data : [data])
 }

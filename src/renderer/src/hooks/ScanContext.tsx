@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ScanProgress, ScanSummary, StartScanResult } from '@shared/scan'
 
 export interface ScanState {
@@ -24,6 +24,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
   const [running, setRunning] = useState(false)
   const [error, setError] = useState(false)
   const [revision, setRevision] = useState(0)
+  const startedRef = useRef(false)
   const bumpRevision = useCallback(() => setRevision((n) => n + 1), [])
 
   useEffect(() => {
@@ -40,7 +41,22 @@ export function ScanProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Reopen the last finished scan, unless one was started in the meantime.
+  useEffect(() => {
+    let active = true
+    void window.api.restoreScan().then(
+      (restored) => {
+        if (!active || !restored || startedRef.current) return
+        setScan(restored.scan)
+        setSummary(restored.summary)
+      },
+      () => undefined
+    )
+    return () => { active = false }
+  }, [])
+
   const start = useCallback(async (rootPath: string) => {
+    startedRef.current = true
     setError(false)
     setSummary(null)
     setProgress(null)

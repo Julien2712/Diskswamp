@@ -1,7 +1,6 @@
 import { join } from 'node:path'
 import type { FastUnavailableReason, ScanMode, ScanProgress, ScanSummary, SkippedEntry } from '@shared/scan'
 import type { DirJob, Executor } from './executor'
-import { columnsToDirResults } from './mft/mft-scan'
 import type { FastRun, FastScanner } from './mft/mft-runner'
 import { TreeStore } from './tree-store'
 import type { DirResult, ScanOptions } from './types'
@@ -39,6 +38,12 @@ export class ScanManager {
   private nextScanId = 1
 
   constructor(private readonly opts: ScanManagerOptions) {}
+
+  /** Wraps an already filled tree (reopened from disk) as a finished scan. */
+  adopt(store: TreeStore, summary: ScanSummary): ActiveScan {
+    const scanId = this.nextScanId++
+    return { scanId, store, done: Promise.resolve({ ...summary, scanId }), cancel: () => undefined }
+  }
 
   start(rootPath: string): ActiveScan {
     const scanId = this.nextScanId++
@@ -159,6 +164,7 @@ export class ScanManager {
             skipped,
             skippedSample,
             elapsedMs: Date.now() - startedAt,
+            finishedAt: Date.now(),
             ...(fastUnavailable ? { fastUnavailable } : {}),
             ...(fastMessage ? { fastMessage } : {}),
             ...(fatal ? { errorMessage: fatal } : {})
@@ -196,10 +202,9 @@ export class ScanManager {
         fastRun = null
         if (cancelled) return
         if (outcome.ok) {
-          const results = columnsToDirResults(outcome.columns)
-          for (const result of results) store.applyResult(result)
+          store.loadColumns(outcome.columns)
           mode = 'mft'
-          dirsScanned = results.length
+          dirsScanned = outcome.columns.dirCount
           filesScanned = outcome.files
           bytesScanned = outcome.bytes
           finish()

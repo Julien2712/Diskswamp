@@ -1,30 +1,22 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ProgramInfo, ProgramsResult } from '@shared/programs'
+import type { ProgramInfo } from '@shared/programs'
 import { TrashIcon } from '../components/Icons'
+import { useCached } from '../lib/cached'
 import { formatBytes } from '../lib/format'
+
+const fetchPrograms = () => window.api.listPrograms()
 
 type Sort = 'size' | 'used' | 'name'
 
 export function Programs() {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
-  const [data, setData] = useState<ProgramsResult | null>(null)
-  const [failed, setFailed] = useState(false)
+  const { data, failed, reload } = useCached('programs', fetchPrograms)
   const [sort, setSort] = useState<Sort>('size')
   const [query, setQuery] = useState('')
   const [confirm, setConfirm] = useState<ProgramInfo | null>(null)
   const [message, setMessage] = useState<string | null>(null)
-  const [reload, setReload] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    void window.api.listPrograms().then(
-      (r) => { if (active) { setData(r); setFailed(false) } },
-      () => { if (active) setFailed(true) }
-    )
-    return () => { active = false }
-  }, [reload])
 
   const date = useMemo(() => new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }), [locale])
   const rows = useMemo(() => {
@@ -44,7 +36,7 @@ export function Programs() {
     try {
       await window.api.uninstallProgram({ id: p.id })
       setMessage(t(data?.platform === 'darwin' ? 'programs.trashed' : 'programs.started', { name: p.name }))
-      if (data?.platform === 'darwin') setReload((n) => n + 1)
+      if (data?.platform === 'darwin') reload()
     } catch {
       setMessage(t('programs.failed', { name: p.name }))
     }
@@ -91,7 +83,7 @@ export function Programs() {
               {p.lastUsedAt ? t('programs.lastUsed', { date: date.format(p.lastUsedAt) }) : t('programs.neverSeen')}
             </div>
             <div className="w-24 text-right font-semibold tabular-nums">{p.sizeBytes > 0 ? formatBytes(p.sizeBytes, locale) : '—'}</div>
-            <button type="button" className="btn btn-sm btn-ghost-danger px-2" title={t('programs.uninstall')} aria-label={`${t('programs.uninstall')} ${p.name}`} onClick={() => setConfirm(p)}>
+            <button type="button" className="icon-btn icon-btn-danger" title={t('programs.uninstall')} aria-label={`${t('programs.uninstall')} ${p.name}`} onClick={() => setConfirm(p)}>
               <TrashIcon />
             </button>
           </li>

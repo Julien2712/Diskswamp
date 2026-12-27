@@ -1,23 +1,28 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import type { PathSegment, StartScanResult, TreeEntry } from '@shared/scan'
 import { ArrowUpIcon } from '../components/Icons'
 import { Breadcrumb } from '../components/Breadcrumb'
 import { ContextMenu, type MenuItem } from '../components/ContextMenu'
 import { TreeView } from '../components/TreeView'
 import { Treemap } from '../components/Treemap'
-import { useChildren } from '../hooks/useChildren'
 import { useScan } from '../hooks/ScanContext'
 import { useDeleteFlow } from '../hooks/useDeleteFlow'
 import { useToast } from '../hooks/ToastContext'
 import { useTree } from '../hooks/useTree'
+import { useTreemap } from '../hooks/useTreemap'
 import { formatBytes } from '../lib/format'
 import { flattenTree } from '../lib/tree'
 
 type View = 'list' | 'treemap'
 const VIEW_KEY = 'disksweep.explorer.view'
-const TREEMAP_LIMIT = 300
+
+/** Passed through the router to open the explorer on a given item (search results, for instance). */
+export interface ExplorerTarget {
+  nodeId: number
+  path: string
+}
 
 function loadView(): View {
   try {
@@ -54,7 +59,7 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
   const selectedDir = selected?.kind === 'dir' ? selected.nodeId : null
 
   const focusId = focus[focus.length - 1]?.nodeId ?? scan.rootNodeId
-  const treemapData = useChildren(scan.scanId, focusId, TREEMAP_LIMIT, running && view === 'treemap', revision)
+  const treemapData = useTreemap(scan.scanId, focusId, view === 'treemap', running, revision)
 
   const rows = useMemo(
     () => flattenTree(scan.rootNodeId, { children: tree.children, expanded: tree.expanded }),
@@ -85,11 +90,18 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
     }
   }
 
-  const openFolder = (entry: TreeEntry): void => {
-    if (entry.nodeId === null) return
-    applyFocus([...focus, { nodeId: entry.nodeId, name: entry.name }])
-    setSelected(entry)
-  }
+  // The nested treemap can jump several levels at once: ask for the whole path.
+  const openFolder = useCallback((nodeId: number): void => {
+    void window.api.getNodePath({ scanId: scan.scanId, nodeId }).then((path) => {
+      if (path.length > 0) applyFocus(path)
+    })
+  }, [scan.scanId, applyFocus])
+
+  const location = useLocation()
+  const target = location.state as ExplorerTarget | null
+  useEffect(() => {
+    if (target) openFolder(target.nodeId)
+  }, [target, openFolder])
 
   const goUp = (): void => {
     if (focus.length > 1) applyFocus(focus.slice(0, -1))
@@ -105,7 +117,7 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
 
   const menuItems = (entry: TreeEntry): MenuItem[] => [
     ...(entry.kind === 'dir' && entry.hasChildren && view === 'treemap'
-      ? [{ id: 'open', label: t('menu.open'), onSelect: () => openFolder(entry) }]
+      ? [{ id: 'open', label: t('menu.open'), onSelect: () => { if (entry.nodeId !== null) openFolder(entry.nodeId) } }]
       : []),
     { id: 'reveal', label: t('menu.reveal'), onSelect: () => void window.api.revealItem({ scanId: scan.scanId, path: entry.path }) },
     {
@@ -125,7 +137,7 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
   const empty = rows.length === 0
 
   return (
-    <section className="mx-auto flex h-full w-full max-w-6xl flex-col gap-3" data-testid="explorer-page">
+    <section className="flex h-full w-full flex-col gap-3" data-testid="explorer-page">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
           <h2 className="truncate text-2xl font-semibold tracking-tight" title={scan.rootPath}>{scan.rootPath}</h2>
@@ -144,7 +156,6 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
                 aria-pressed={view === v}
                 onClick={() => setView(v)}
                 data-testid={`view-${v}`}
-                
               >
                 {t(`explorer.view.${v}`)}
               </button>
@@ -199,6 +210,7 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
       ) : view === 'list' ? (
         <TreeView
           rows={rows}
+          reveal={target?.path}
           onToggle={tree.toggle}
           onExpand={tree.expand}
           onCollapse={tree.collapse}
@@ -207,7 +219,7 @@ function ExplorerContent({ scan }: { scan: StartScanResult }) {
           onDelete={requestDelete}
         />
       ) : (
-        <Treemap data={treemapData} onOpen={openFolder} onContextMenu={showMenu} />
+        <Treemap data={treemapData} viewKey={focusId} onOpen={openFolder} onUp={goUp} onContextMenu={showMenu} />
       )}
 
       {menu && <ContextMenu x={menu.x} y={menu.y} items={menuItems(menu.entry)} onClose={() => setMenu(null)} />}

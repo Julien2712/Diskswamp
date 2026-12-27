@@ -6,25 +6,17 @@ export function isDarkTheme(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
 }
 
-function hash(text: string): number {
-  let h = 2166136261
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i)
-    h = Math.imul(h, 16777619)
-  }
-  return h >>> 0
-}
+/** Hue and saturation of each top-level branch, by rank: neighbours are always easy to tell apart. */
+const BRANCHES: [number, number][] = [
+  [243, 58], [24, 72], [168, 52], [330, 56], [200, 66], [46, 72], [280, 48], [140, 40], [4, 58], [220, 34]
+]
 
-/** Stable, pleasant colour per folder name, tuned for the current theme. */
-export function folderColor(name: string, dark: boolean): string {
-  const hue = (hash(name) % 12) * 30 + 200 // blue → violet → pink → orange family, never plain red/green
-  return dark ? `hsl(${hue % 360} 45% 38%)` : `hsl(${hue % 360} 55% 62%)`
-}
-
-export function fileColor(dark: boolean): string {
-  return dark ? 'hsl(38 70% 42%)' : 'hsl(38 90% 62%)'
-}
-
-export function smallColor(dark: boolean): string {
-  return dark ? 'hsl(215 12% 32%)' : 'hsl(215 14% 72%)'
+/** Colour of a treemap cell: one hue per branch, a step lighter or darker at each level. */
+export function branchColor(branch: number | null, depth: number, kind: 'dir' | 'file' | 'small', dark: boolean): string {
+  if (branch === null) return dark ? `hsl(224 14% ${17 + depth * 2.5}%)` : `hsl(224 20% ${90 - depth * 2.5}%)`
+  const [hue, saturation] = BRANCHES[branch % BRANCHES.length] as [number, number]
+  const step = Math.min(depth, 5)
+  const s = kind === 'small' ? saturation * 0.35 : saturation
+  const l = dark ? 27 + step * 4.5 + (kind === 'file' ? 5 : 0) : 84 - step * 4 - (kind === 'file' ? 5 : 0)
+  return `hsl(${hue} ${s.toFixed(0)}% ${l}%)`
 }

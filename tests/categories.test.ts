@@ -6,6 +6,7 @@ import type { CategoriesResult, CategoryId } from '../src/shared/categories'
 import { categorize, categoryOfFile, categoryOfName } from '../src/main/categories/categorize'
 import { InlineExecutor } from '../src/main/scanner/executor'
 import { ScanManager } from '../src/main/scanner/scan-manager'
+import { TreeStore } from '../src/main/scanner/tree-store'
 
 const MB = 1024 * 1024
 let root: string
@@ -52,6 +53,20 @@ describe('categorize', () => {
 
   it('counts every byte exactly once', () => {
     expect(result.categories.reduce((s, c) => s + c.size, 0)).toBe(result.totalSize)
+  })
+
+  it('lists each game of a Steam library installed in Program Files', () => {
+    const store = new TreeStore('/x')
+    const dirs = [['Program Files (x86)'], ['Steam', 'Foo'], ['steamapps', 'bin'], [], ['common'], [], ['Game A', 'Game B'], [], []]
+    dirs.forEach((subdirs, id) => {
+      const bytes = id >= 7 ? id * MB : id === 5 || id === 3 ? MB : 0
+      store.applyResult({ id, subdirs, bigFiles: [], smallBytes: bytes, smallCount: bytes ? 1 : 0, fileCount: bytes ? 1 : 0, totalBytes: bytes, skippedFiles: 0 })
+    })
+    const r = categorize(store)
+    const names = (id: CategoryId): string[] => r.categories.find((c) => c.id === id)?.items.map((i) => i.name) ?? []
+    expect(names('games')).toEqual(['Game B', 'Game A'])
+    expect(names('apps')).toEqual(['Foo'])
+    expect(r.categories.reduce((n, c) => n + c.size, 0)).toBe(r.totalSize)
   })
 
   it('lists a game as one folder item and sorts categories by size', () => {

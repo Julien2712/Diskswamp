@@ -10,9 +10,12 @@ export interface LaunchedApp {
   close: () => Promise<void>
 }
 
-/** Starts DiskSweep with a throw-away user profile so tests never share localStorage or settings. */
-export async function launchApp(): Promise<LaunchedApp> {
-  const userData = mkdtempSync(join(tmpdir(), 'disksweep-e2e-'))
+/**
+ * Starts DiskSweep with a throw-away user profile so tests never share localStorage or settings.
+ * A `profile` given by the test is kept on close, to check what survives a restart.
+ */
+export async function launchApp(profile?: string): Promise<LaunchedApp> {
+  const userData = profile ?? mkdtempSync(join(tmpdir(), 'disksweep-e2e-'))
   const args = ['.', `--user-data-dir=${userData}`]
   // CI runners have no GPU: skip the GPU process instead of letting it fail (and flake) at startup.
   if (process.env['CI']) args.push('--no-sandbox', '--disable-gpu')
@@ -30,7 +33,7 @@ export async function launchApp(): Promise<LaunchedApp> {
     app,
     close: async () => {
       await app.close()
-      rmSync(userData, { recursive: true, force: true })
+      if (!profile) rmSync(userData, { recursive: true, force: true })
     }
   }
 }

@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { StartupItem, StartupResult, StartupSource } from '@shared/startup'
+import type { StartupItem, StartupSource } from '@shared/startup'
+import { useCached } from '../lib/cached'
+
+const fetchStartup = () => window.api.listStartup()
 
 /** Items that keep the machine working (drivers, security): shown with a "better keep" hint. */
 const KEEP = new Set(['antivirus', 'nvidia', 'amd', 'realtek'])
@@ -8,19 +11,9 @@ const ORDER: StartupSource[] = ['registry', 'folder', 'autostart', 'task', 'serv
 
 export function Startup() {
   const { t } = useTranslation()
-  const [data, setData] = useState<StartupResult | null>(null)
-  const [failed, setFailed] = useState(false)
+  const { data, failed, update } = useCached('startup', fetchStartup)
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let active = true
-    void window.api.listStartup().then(
-      (r) => { if (active) setData(r) },
-      () => { if (active) setFailed(true) }
-    )
-    return () => { active = false }
-  }, [])
 
   const groups = useMemo(
     () => ORDER.map((source) => ({ source, items: (data?.items ?? []).filter((i) => i.source === source) })).filter((g) => g.items.length > 0),
@@ -32,7 +25,7 @@ export function Startup() {
     setError(null)
     try {
       await window.api.setStartupEnabled({ id: item.id, enabled: !item.enabled })
-      setData((d) => (d ? { ...d, items: d.items.map((i) => (i.id === item.id ? { ...i, enabled: !item.enabled } : i)) } : d))
+      update((d) => ({ ...d, items: d.items.map((i) => (i.id === item.id ? { ...i, enabled: !item.enabled } : i)) }))
     } catch {
       setError(t(item.needsAdmin ? 'startup.needsAdmin' : 'startup.failed', { name: item.name }))
     } finally {

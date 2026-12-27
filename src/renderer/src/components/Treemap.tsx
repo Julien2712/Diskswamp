@@ -1,44 +1,41 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ChildrenResult, TreeEntry } from '@shared/scan'
+import type { TreeEntry, TreemapResult } from '@shared/scan'
 import { THEME_EVENT } from '../lib/theme'
-import { fileColor, folderColor, isDarkTheme, smallColor } from '../lib/colors'
+import { branchColor, isDarkTheme } from '../lib/colors'
 import { formatBytes } from '../lib/format'
-import { hitTest, squarify, type Placed } from '../lib/treemap'
-
-interface Cell {
-  kind: TreeEntry['kind'] | 'others'
-  entry: TreeEntry | null
-  name: string
-}
+import { HEADER, hitNested, layoutNested, type NestedCell } from '../lib/nested-treemap'
 
 interface TreemapProps {
-  data: ChildrenResult | null
-  onOpen: (entry: TreeEntry) => void
+  data: TreemapResult | null
+  /** Changes with the folder shown, to replay the zoom animation. */
+  viewKey: number
+  onOpen: (nodeId: number) => void
+  onUp: () => void
   onContextMenu?: (entry: TreeEntry, x: number, y: number) => void
 }
 
-const GAP = 1.5
+const GAP = 1
 
-function toCells(data: ChildrenResult, othersLabel: string): { item: Cell; size: number }[] {
-  const cells = data.entries.map((entry) => ({
-    item: { kind: entry.kind, entry, name: entry.name } as Cell,
-    size: entry.size
-  }))
-  const shown = data.entries.reduce((sum, e) => sum + e.size, 0)
-  const rest = data.nodeSize - shown
-  if (data.totalEntries > data.entries.length && rest > 0) {
-    cells.push({ item: { kind: 'others', entry: null, name: othersLabel }, size: rest })
+/** Shortens a name to `width` pixels, keeping its start. */
+function ellipsize(ctx: CanvasRenderingContext2D, text: string, width: number): string {
+  if (ctx.measureText(text).width <= width) return text
+  let low = 0
+  let high = text.length
+  while (low < high) {
+    const middle = (low + high + 1) >> 1
+    if (ctx.measureText(text.slice(0, middle) + '…').width <= width) low = middle
+    else high = middle - 1
   }
-  return cells
+  return low < 2 ? '' : text.slice(0, low).trimEnd() + '…'
 }
 
-export function Treemap({ data, onOpen, onContextMenu }: TreemapProps) {
+export function Treemap({ data, viewKey, onOpen, onUp, onContextMenu }: TreemapProps) {
   const { t, i18n } = useTranslation()
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
-  const [hover, setHover] = useState<{ cell: Placed<Cell>; x: number; y: number } | null>(null)
+  const [hover, setHover] = useState<{ cell: NestedCell; x: number; y: number } | null>(null)
 
   useLayoutEffect(() => {
     const el = wrapRef.current
@@ -50,13 +47,20 @@ export function Treemap({ data, onOpen, onContextMenu }: TreemapProps) {
     return () => observer.disconnect()
   }, [])
 
-  const placed = useMemo(
-    () => (data && size.w > 0 && size.h > 0
-      ? squarify(toCells(data, t('explorer.others')), { x: 0, y: 0, w: size.w, h: size.h })
-      : []),
-    [data, size, t]
+  const cells = useMemo(
+    () => (data && size.w > 0 && size.h > 0 ? layoutNested(data, { x: 0, y: 0, w: size.w, h: size.h }) : []),
+    [data, size]
   )
 
+  const nameOf = useCallback(
+    (cell: NestedCell): string => {
+      if (!cell.node) return t('explorer.others')
+      return cell.node.kind === 'small' ? t('explorer.smallFiles', { count: cell.node.items }) : cell.node.name
+    },
+    [t]
+  )
+
+  // Drawn only when the data, size, theme or language change. The hover outline is a separate element.
   const draw = useCallback(() => {
     const canvas = canvasRef.current
     if (!canvas || size.w === 0) return
@@ -66,48 +70,46 @@ export function Treemap({ data, onOpen, onContextMenu }: TreemapProps) {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     ctx.scale(dpr, dpr)
-    ctx.clearRect(0, 0, size.w, size.h)
     const dark = isDarkTheme()
-    ctx.font = '600 12px system-ui, sans-serif'
-    ctx.textBaseline = 'top'
+    const family = getComputedStyle(document.body).fontFamily
+    const strong = dark ? 'rgba(255,255,255,.94)' : 'rgba(15,23,42,.92)'
+    const soft = dark ? 'rgba(255,255,255,.72)' : 'rgba(15,23,42,.68)'
+    ctx.textBaseline = 'middle'
 
-    for (const cell of placed) {
+    for (const cell of cells) {
       const x = cell.x + GAP / 2
       const y = cell.y + GAP / 2
       const w = cell.w - GAP
       const h = cell.h - GAP
       if (w < 1 || h < 1) continue
-      const { kind, name } = cell.item
-      ctx.fillStyle = kind === 'dir' ? folderColor(name, dark) : kind === 'file' ? fileColor(dark) : smallColor(dark)
-      const isHover = hover?.cell === cell
-      ctx.globalAlpha = isHover ? 1 : 0.92
+      ctx.fillStyle = branchColor(cell.branch, cell.depth, cell.node?.kind ?? 'small', dark)
       ctx.beginPath()
-      ctx.roundRect(x, y, w, h, Math.min(6, w / 4, h / 4))
+      ctx.roundRect(x, y, w, h, Math.min(cell.depth === 0 ? 8 : 4, w / 4, h / 4))
       ctx.fill()
-      ctx.globalAlpha = 1
-      if (isHover) {
-        ctx.strokeStyle = dark ? '#fff' : '#0f172a'
-        ctx.lineWidth = 2
-        ctx.stroke()
-      }
-      if (w > 56 && h > 22) {
-        ctx.save()
-        ctx.beginPath()
-        ctx.rect(x + 6, y, w - 12, h)
-        ctx.clip()
-        ctx.fillStyle = dark ? 'rgba(255,255,255,.92)' : 'rgba(15,23,42,.88)'
-        const label = kind === 'small' ? t('explorer.smallFiles', { count: cell.item.entry?.items ?? 0 }) : name
-        ctx.fillText(label, x + 8, y + 6)
-        if (h > 40) {
-          ctx.font = '400 11px system-ui, sans-serif'
-          ctx.fillStyle = dark ? 'rgba(255,255,255,.7)' : 'rgba(15,23,42,.65)'
-          ctx.fillText(formatBytes(cell.size, i18n.language), x + 8, y + 22)
-          ctx.font = '600 12px system-ui, sans-serif'
+      if (w < 44 || h < 16) continue
+
+      const bytes = formatBytes(cell.size, i18n.language)
+      const lineY = y + Math.min(HEADER, h) / 2
+      ctx.font = `600 ${cell.depth === 0 ? 12.5 : 11.5}px ${family}`
+      ctx.fillStyle = strong
+      const label = ellipsize(ctx, nameOf(cell), w - 14)
+      ctx.fillText(label, x + 7, lineY)
+      if (cell.open) {
+        // Size at the right end of the title strip, when both fit.
+        const nameWidth = ctx.measureText(label).width
+        ctx.font = `500 11px ${family}`
+        const sizeWidth = ctx.measureText(bytes).width
+        if (nameWidth + sizeWidth + 26 < w) {
+          ctx.fillStyle = soft
+          ctx.fillText(bytes, x + w - sizeWidth - 7, lineY)
         }
-        ctx.restore()
+      } else if (h > 36) {
+        ctx.font = `500 11px ${family}`
+        ctx.fillStyle = soft
+        if (ctx.measureText(bytes).width <= w - 10) ctx.fillText(bytes, x + 7, lineY + 15)
       }
     }
-  }, [placed, size, hover, t, i18n.language])
+  }, [cells, size, nameOf, i18n.language])
 
   useEffect(() => draw(), [draw])
   useEffect(() => {
@@ -115,56 +117,62 @@ export function Treemap({ data, onOpen, onContextMenu }: TreemapProps) {
     return () => window.removeEventListener(THEME_EVENT, draw)
   }, [draw])
 
-  const locate = (event: React.MouseEvent): { cell: Placed<Cell>; x: number; y: number } | null => {
+  const locate = (event: React.MouseEvent): { cell: NestedCell; x: number; y: number } | null => {
     const rect = canvasRef.current?.getBoundingClientRect()
     if (!rect) return null
     const x = event.clientX - rect.left
     const y = event.clientY - rect.top
-    const cell = hitTest(placed, x, y)
+    const cell = hitNested(cells, x, y)
     return cell ? { cell, x, y } : null
   }
 
   const total = data?.nodeSize ?? 0
   const pct = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 })
-  const hovered = hover?.cell.item
-  const openable = hovered?.kind === 'dir' && hovered.entry?.hasChildren
+  // A cell from a previous layout must not stay outlined after a zoom.
+  const current = hover && cells.includes(hover.cell) ? hover : null
 
   return (
-    <div ref={wrapRef} className="relative min-h-0 flex-1 overflow-hidden rounded-lg" data-testid="treemap">
-      <canvas
-        ref={canvasRef}
-        style={{ width: size.w, height: size.h, cursor: openable ? 'zoom-in' : 'default' }}
-        role="img"
-        aria-label={t('explorer.treemapLabel')}
-        onMouseMove={(e) => setHover(locate(e))}
-        onMouseLeave={() => setHover(null)}
-        onContextMenu={(e) => {
-          e.preventDefault()
-          const entry = locate(e)?.cell.item.entry
-          if (entry && entry.kind !== 'small') onContextMenu?.(entry, e.clientX, e.clientY)
-        }}
-        onClick={(e) => {
-          const hit = locate(e)
-          const entry = hit?.cell.item.entry
-          if (entry && entry.kind === 'dir' && entry.hasChildren) onOpen(entry)
-        }}
-      />
-      {hover && hovered && (
-        <div
-          className="pointer-events-none absolute z-10 max-w-xs rounded-md bg-fg px-3 py-2 text-xs text-bg shadow-pop"
-          style={{ left: Math.min(hover.x + 14, Math.max(0, size.w - 240)), top: Math.min(hover.y + 14, Math.max(0, size.h - 70)) }}
-          data-testid="treemap-tooltip"
-        >
-          <div className="truncate font-medium">
-            {hovered.kind === 'small' ? t('explorer.smallFiles', { count: hovered.entry?.items ?? 0 }) : hovered.name}
+    <div ref={wrapRef} className="relative min-h-0 flex-1 overflow-hidden rounded-xl" data-testid="treemap">
+      <div key={viewKey} className="map-enter absolute inset-0">
+        <canvas
+          ref={canvasRef}
+          style={{ width: size.w, height: size.h, cursor: current?.cell.target ? 'zoom-in' : 'default' }}
+          role="img"
+          aria-label={t('explorer.treemapLabel')}
+          onMouseMove={(e) => setHover(locate(e))}
+          onMouseLeave={() => setHover(null)}
+          onContextMenu={(e) => {
+            e.preventDefault()
+            const node = locate(e)?.cell.node
+            if (node && node.kind !== 'small') onContextMenu?.(node, e.clientX, e.clientY)
+          }}
+          onClick={(e) => {
+            const id = locate(e)?.cell.target?.nodeId
+            if (id !== undefined && id !== null) onOpen(id)
+          }}
+          onAuxClick={(e) => { if (e.button === 3) onUp() }}
+        />
+      </div>
+      {current && (
+        <>
+          <div
+            className="pointer-events-none absolute rounded-md border-2 border-fg"
+            style={{ left: current.cell.x, top: current.cell.y, width: current.cell.w, height: current.cell.h }}
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute z-10 w-max max-w-xs rounded-lg bg-fg px-3 py-2 text-xs text-bg shadow-pop"
+            style={{ left: Math.max(0, Math.min(current.x + 14, size.w - 330)), top: Math.max(0, current.y + 90 > size.h ? current.y - 78 : current.y + 16) }}
+            data-testid="treemap-tooltip"
+          >
+            <div className="truncate font-semibold">{nameOf(current.cell)}</div>
+            <div className="mt-0.5 tabular-nums opacity-80">
+              {formatBytes(current.cell.size, i18n.language)} · {pct.format(total > 0 ? (current.cell.size / total) * 100 : 0)} %
+              {current.cell.node?.kind === 'dir' && ` · ${t('explorer.items', { count: current.cell.node.items })}`}
+            </div>
+            {current.cell.node && <div className="mt-0.5 break-all opacity-60">{current.cell.node.path}</div>}
           </div>
-          <div className="mt-0.5 opacity-70">
-            {formatBytes(hover.cell.size, i18n.language)} · {pct.format(total > 0 ? (hover.cell.size / total) * 100 : 0)} %
-          </div>
-          {hovered.entry && hovered.kind !== 'small' && (
-            <div className="mt-0.5 truncate text-muted">{hovered.entry.path}</div>
-          )}
-        </div>
+        </>
       )}
     </div>
   )

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { columnsToDirResults, MftError, scanMft, type MftScanResult } from '../src/main/scanner/mft/mft-scan'
+import { MftError, scanMft, type MftScanResult } from '../src/main/scanner/mft/mft-scan'
 import { applyFixups, parseBootSector, parseRunList } from '../src/main/scanner/mft/ntfs'
 import { TreeStore } from '../src/main/scanner/tree-store'
 import {
@@ -23,7 +23,7 @@ function volume(records: Record<number, SyntheticRecord>, opts: Parameters<typeo
 
 function tree(result: MftScanResult): TreeStore {
   const store = new TreeStore('X:\\')
-  for (const r of columnsToDirResults(result.columns)) store.applyResult(r)
+  store.loadColumns(result.columns)
   return store
 }
 

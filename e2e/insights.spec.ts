@@ -9,6 +9,7 @@ test('insights page lists big files and trashes through the confirmation', async
     await scanFolder(launched.app, page, root)
     await page.getByTestId('nav-insights').click()
     await expect(page.getByTestId('insights-page')).toBeVisible()
+    await page.getByTestId('insights-tab-files').click()
     await expect(page.getByTestId('insights-files').getByTestId('insight-row').first()).toContainText('a.bin')
     await page.getByTestId('insights-files').getByTestId('insight-trash').first().click()
     await expect(page.getByTestId('confirm-dialog')).toBeVisible()

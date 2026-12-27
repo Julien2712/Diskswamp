@@ -1,12 +1,13 @@
 import { Worker } from 'node:worker_threads'
-import type { MftColumns, MftProgress } from './mft-scan'
+import type { TreeColumns } from '../columns'
+import type { MftProgress } from './mft-scan'
 import type { MftMessage, MftRequest } from './mft-worker'
 import type { ScanOptions } from '../types'
 
 export type FastUnavailable = 'not-admin' | 'not-ntfs' | 'error'
 
 export type FastOutcome =
-  | { ok: true; columns: MftColumns; files: number; bytes: number; corruptRecords: number }
+  | { ok: true; columns: TreeColumns; files: number; bytes: number; corruptRecords: number }
   | { ok: false; reason: FastUnavailable; message: string }
 
 export interface FastRun {

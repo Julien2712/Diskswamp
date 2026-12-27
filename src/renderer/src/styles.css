@@ -131,6 +131,16 @@ body {
   @apply px-2.5 py-1 text-xs;
 }
 
+.icon-btn {
+  @apply grid size-8 place-items-center rounded-lg text-muted transition-colors;
+}
+.icon-btn:hover {
+  @apply bg-panel text-fg;
+}
+.icon-btn-danger:hover {
+  @apply bg-danger-soft text-danger;
+}
+
 .segmented {
   @apply inline-flex overflow-hidden rounded-lg border border-line bg-panel p-0.5 text-sm;
 }
@@ -142,7 +152,23 @@ body {
 }
 
 .page-enter {
-  animation: page-enter 0.22s ease-out both;
+  animation: page-enter 0.12s ease-out both;
+}
+.pop-enter {
+  animation: page-enter 0.12s ease-out both;
+}
+.map-enter {
+  animation: map-enter 0.16s ease-out both;
+}
+@keyframes map-enter {
+  from {
+    opacity: 0.35;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes page-enter {
   from {
@@ -156,7 +182,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-enter {
+  .page-enter,
+  .pop-enter,
+  .map-enter {
     animation: none;
   }
   * {

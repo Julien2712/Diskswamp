@@ -1,4 +1,5 @@
-import type { BigFile, DirResult } from '../types'
+import type { TreeColumns } from '../columns'
+import type { BigFile } from '../types'
 import {
   applyFixups, newRecordInfo, parseBootSector, parseMft0, parseRecord,
   REPARSE_FLAG, ROOT_RECORD, type BootInfo, type Run
@@ -27,63 +28,13 @@ export interface MftHooks {
   isCancelled?: () => boolean
 }
 
-/**
- * Directory tree in columnar form: typed arrays are transferred between threads without copying
- * (a list of 180k objects costs more to clone than the whole parse). Index 0 is the root and
- * directories are numbered breadth first, so the children of a directory are consecutive ids.
- */
-export interface MftColumns {
-  dirCount: number
-  childCount: Uint32Array
-  /** Names of directories 1..dirCount-1, joined with NUL (never valid in an NTFS name). */
-  dirNames: string
-  fileCount: Uint32Array
-  totalBytes: Float64Array
-  smallBytes: Float64Array
-  smallCount: Uint32Array
-  /** Big files, flattened: owner directory id, size, mtime, and NUL-joined names. */
-  bigOwner: Uint32Array
-  bigSize: Float64Array
-  bigMtime: Float64Array
-  bigNames: string
-}
-
 export interface MftScanResult {
-  columns: MftColumns
+  columns: TreeColumns
   files: number
   dirs: number
   bytes: number
   /** Records that looked like MFT records but failed validation. */
   corruptRecords: number
-}
-
-/** Expands columns into per-directory results, in id order, ready for `TreeStore.applyResult`. */
-export function columnsToDirResults(c: MftColumns): DirResult[] {
-  const dirNames = c.dirCount > 1 ? c.dirNames.split('\0') : []
-  const bigNames = c.bigOwner.length > 0 ? c.bigNames.split('\0') : []
-  const results: DirResult[] = new Array<DirResult>(c.dirCount)
-  let nextChild = 0 // names index of the first child of the current directory
-  let big = 0
-  for (let id = 0; id < c.dirCount; id++) {
-    const kids = c.childCount[id] as number
-    const bigFiles: BigFile[] = []
-    while (big < c.bigOwner.length && c.bigOwner[big] === id) {
-      bigFiles.push({ name: bigNames[big] as string, size: c.bigSize[big] as number, mtimeMs: c.bigMtime[big] as number })
-      big += 1
-    }
-    results[id] = {
-      id,
-      subdirs: dirNames.slice(nextChild, nextChild + kids),
-      bigFiles,
-      smallBytes: c.smallBytes[id] as number,
-      smallCount: c.smallCount[id] as number,
-      fileCount: c.fileCount[id] as number,
-      totalBytes: c.totalBytes[id] as number,
-      skippedFiles: 0
-    }
-    nextChild += kids
-  }
-  return results
 }
 
 export class MftError extends Error {
@@ -271,7 +222,7 @@ export function scanMft(reader: VolumeReader, options: MftScanOptions, hooks: Mf
   }
 
   const dirCount = queue.length
-  const columns: MftColumns = {
+  const columns: TreeColumns = {
     dirCount,
     childCount: new Uint32Array(dirCount),
     dirNames: '',

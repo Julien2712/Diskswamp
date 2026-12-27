@@ -39,6 +39,8 @@ export interface ScanSummary {
   /** First skipped entries, for display. */
   skippedSample: SkippedEntry[]
   elapsedMs: number
+  /** When the scan ended (ms since epoch). */
+  finishedAt: number
   errorMessage?: string
 }
 
@@ -107,4 +109,42 @@ export interface DeleteResult {
 export interface PathRequest {
   scanId: number
   path: string
+}
+
+/** A folder with its visible descendants, for the nested treemap. Entries too small to draw are left out. */
+export interface TreemapNode extends TreeEntry {
+  children?: TreemapNode[]
+}
+
+export interface TreemapRequest {
+  scanId: number
+  nodeId: number
+}
+
+export interface TreemapResult {
+  nodeSize: number
+  children: TreemapNode[]
+}
+
+export interface SearchRequest {
+  scanId: number
+  query: string
+  limit?: number
+}
+
+export interface SearchHit extends TreeEntry {
+  /** Folder to open to see the item: itself for a folder, its parent for a file. */
+  openNodeId: number
+}
+
+export interface SearchResult {
+  /** Largest matches first, capped by the request's limit. */
+  hits: SearchHit[]
+  total: number
+}
+
+/** A finished scan reopened from disk when the app starts. */
+export interface RestoredScan {
+  scan: StartScanResult
+  summary: ScanSummary
 }

@@ -6,22 +6,8 @@ import type { StartScanResult } from '@shared/scan'
 import { useScan } from '../hooks/ScanContext'
 import { useDeleteFlow } from '../hooks/useDeleteFlow'
 import { FileIcon, FolderIcon, TrashIcon } from '../components/Icons'
+import { CATEGORY_COLORS } from '../lib/categories'
 import { formatBytes } from '../lib/format'
-
-/** One colour per category, used by the left list, the stacked bar and the item rows. */
-export const CATEGORY_COLORS: Record<CategoryId, string> = {
-  games: '#8b5cf6',
-  apps: '#3b82f6',
-  office: '#0ea5e9',
-  pictures: '#ec4899',
-  videos: '#f97316',
-  music: '#14b8a6',
-  dev: '#22c55e',
-  archives: '#eab308',
-  caches: '#94a3b8',
-  system: '#64748b',
-  other: '#a8a29e'
-}
 
 export function Categories() {
   const { t } = useTranslation()
@@ -151,7 +137,7 @@ function CategoriesContent({ scan }: { scan: StartScanResult }) {
                     <div className="flex shrink-0 gap-1.5">
                       <button
                         type="button"
-                        className="btn btn-sm px-2"
+                        className="icon-btn"
                         title={t('menu.reveal')}
                         aria-label={t('menu.reveal')}
                         onClick={() => void window.api.revealItem({ scanId: scan.scanId, path: item.path })}
@@ -160,7 +146,7 @@ function CategoriesContent({ scan }: { scan: StartScanResult }) {
                       </button>
                       <button
                         type="button"
-                        className="btn btn-sm btn-ghost-danger px-2"
+                        className="icon-btn icon-btn-danger"
                         title={t('menu.trash')}
                         aria-label={t('menu.trash')}
                         onClick={() => flow.request({ name: item.name, path: item.path, size: item.size, items: item.items, kind: item.kind }, false)}

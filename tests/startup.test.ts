@@ -2,6 +2,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { KeptServices } from '../src/main/startup/kept-services'
 import { recogniseProgram } from '../src/main/startup/known'
 import { listAutostart, setAutostartEnabled } from '../src/main/startup/linux'
 import { isApprovedEnabled, parseDesktopEntry, parseStartup, setDesktopHidden } from '../src/main/startup/parse'
@@ -28,6 +29,22 @@ describe('startup', () => {
     expect(parsed[1]?.item).toMatchObject({ known: 'realtek', needsAdmin: true })
     expect(parsed[3]?.item.enabled).toBe(false)
     expect(recogniseProgram('Foo', 'bar')).toBeNull()
+  })
+
+  it('gives an item the same id whatever its position in the list', () => {
+    const a = { source: 'registry', scope: 'user', name: 'A', command: 'a' }
+    const b = { source: 'registry', scope: 'user', name: 'B', command: 'b' }
+    expect(parseStartup([a, b])[1]?.item.id).toBe(parseStartup([b])[0]?.item.id)
+    expect(parseStartup([a, b])[0]?.item.id).not.toBe(parseStartup([b])[0]?.item.id)
+  })
+
+  it('remembers which services were turned off', async () => {
+    const kept = new KeptServices(join(await mkdtemp(join(tmpdir(), 'ds-kept-')), 'x', 'kept.json'))
+    expect(await kept.list()).toEqual([])
+    await kept.set('FooSvc', true)
+    await kept.set('BarSvc', true)
+    await kept.set('FooSvc', false)
+    expect(await kept.list()).toEqual(['BarSvc'])
   })
 
   it('round-trips .desktop Hidden flag', async () => {

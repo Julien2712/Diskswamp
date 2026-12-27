@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TreeEntry } from '@shared/scan'
 import { formatBytes } from '../lib/format'
@@ -10,6 +10,8 @@ const INDENT = 18
 
 interface TreeViewProps {
   rows: TreeRow[]
+  /** Path of an item to select and scroll to as soon as it is loaded. */
+  reveal?: string | undefined
   onToggle: (nodeId: number) => void
   onExpand: (nodeId: number) => void
   onCollapse: (nodeId: number) => void
@@ -26,7 +28,7 @@ const BAR_COLOR: Record<TreeEntry['kind'], string> = {
   small: 'bg-muted'
 }
 
-export function TreeView({ rows, onToggle, onExpand, onCollapse, onSelect, onContextMenu, onDelete }: TreeViewProps) {
+export function TreeView({ rows, reveal, onToggle, onExpand, onCollapse, onSelect, onContextMenu, onDelete }: TreeViewProps) {
   const { t, i18n } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
   const [scrollTop, setScrollTop] = useState(0)
@@ -68,6 +70,18 @@ export function TreeView({ rows, onToggle, onExpand, onCollapse, onSelect, onCon
     },
     [rows.length, select]
   )
+
+  const revealed = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    if (!reveal || revealed.current === reveal) return
+    const index = rows.findIndex((r) => r.type === 'entry' && r.entry.kind !== 'small' && r.entry.path === reveal)
+    if (index < 0) return
+    const frame = requestAnimationFrame(() => {
+      revealed.current = reveal
+      moveTo(index)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [reveal, rows, moveTo])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     const row = rows[activeIndex]

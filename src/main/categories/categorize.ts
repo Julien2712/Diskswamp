@@ -56,6 +56,15 @@ const CONTAINERS: [RegExp, CategoryId][] = [
   [/\/applications$/, 'apps']
 ]
 
+/** Last names of the patterns above: spares most folders the regular expressions. */
+const CONTAINER_NAMES = new Set([
+  'common', 'epic games', 'xboxgames', 'riot games', 'ea games', 'games', 'origin games',
+  'program files', 'program files (x86)', 'programs', 'applications'
+])
+
+/** Game launchers found inside such a container: open them to list each game, not one block named after the launcher. */
+const GAME_LIBRARIES = new Set(['steam', 'steamlibrary', 'steamapps', 'epic games', 'riot games', 'ea games', 'gog galaxy', 'ubisoft', 'ubisoft game launcher', 'xboxgames', 'origin games', 'battle.net'])
+
 /** Folders that count as one whole item, whatever is inside. `atRoot` rules only apply right under a drive root. */
 const WHOLE_BY_NAME: Record<string, CategoryId> = {
   node_modules: 'dev', '.git': 'dev', '.gradle': 'dev', '.m2': 'dev', '.cargo': 'dev', '.rustup': 'dev', __pycache__: 'dev', '.venv': 'dev', venv: 'dev',
@@ -114,12 +123,16 @@ export function categorize(store: TreeStore, options: CategorizeOptions = DEFAUL
     }
     if (node.smallCount > 0) add(context, null, node.smallBytes, node.smallCount)
 
-    const container = CONTAINERS.find(([pattern]) => pattern.test(normalized))
+    const container = CONTAINER_NAMES.has(normalized.slice(normalized.lastIndexOf('/') + 1)) ? CONTAINERS.find(([pattern]) => pattern.test(normalized)) : undefined
     for (const childId of node.childIds) {
       const child = store.nodes[childId]
       if (!child || child.removed) continue
       const lower = child.name.toLowerCase()
       const childPath = join(path, child.name)
+      if (container && GAME_LIBRARIES.has(lower)) {
+        visit(child, childPath, `${normalized}/${lower}`, depth + 1, 'games')
+        continue
+      }
       if (container) {
         wholeDir(child, childPath, categoryOfName(lower) ?? container[1])
         continue

@@ -120,7 +120,7 @@ describe('formatBytes / usedPercent', () => {
   })
 
   it('uses locale decimals', () => {
-    expect(formatBytes(1536, 'fr')).toBe('1,5\u00a0KB')
+    expect(formatBytes(1536, 'fr')).toBe('1,5\u00a0Ko')
   })
 
   it('clamps percentages', () => {

@@ -70,14 +70,14 @@ function registerIpc(): void {
   )
   ipcMain.handle(IPC.updateCheck, () => checkForUpdate(app.getVersion()))
   registerDrivesIpc()
-  registerScanIpc(() => mainWindow, scanWorkerPath, mftWorkerPath)
+  registerScanIpc(() => mainWindow, scanWorkerPath, mftWorkerPath, join(app.getPath('userData'), 'last-scan.bin'))
   registerElevateIpc()
   registerItemsIpc()
   registerInsightsIpc()
   registerCategoriesIpc()
   registerDuplicatesIpc(() => mainWindow)
   registerProgramsIpc()
-  registerStartupIpc()
+  registerStartupIpc(join(app.getPath('userData'), 'disabled-services.json'))
   registerSnapshotsIpc(join(app.getPath('userData'), 'snapshots'))
 }
 

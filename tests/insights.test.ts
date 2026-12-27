@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { expandTemplate } from '../src/main/insights/caches-catalog'
-import { isUserContent, computeInsights, DEFAULT_LIMITS, findByPattern, type InsightsOptions } from '../src/main/insights/insights'
+import { computeInsights, DEFAULT_LIMITS, findByPattern, walkUserFolders, type InsightsOptions } from '../src/main/insights/insights'
 import { InlineExecutor } from '../src/main/scanner/executor'
 import { ScanManager } from '../src/main/scanner/scan-manager'
-import type { TreeStore } from '../src/main/scanner/tree-store'
+import { TreeStore } from '../src/main/scanner/tree-store'
 
 const MB = 1024 * 1024
 const DAY = 86_400_000
@@ -163,14 +163,27 @@ describe('forgotten big files', () => {
   })
 })
 
-describe('isUserContent', () => {
-  it('judges system folders below the scan root, not above it', () => {
-    // A scan rooted inside AppData\Local\Temp must not treat everything as system content.
-    expect(isUserContent('C:\\Users\\u\\AppData\\Local\\Temp\\scan\\movie.mkv', 'movie.mkv', 'C:\\Users\\u\\AppData\\Local\\Temp\\scan')).toBe(true)
-    expect(isUserContent('C:\\Users\\u\\AppData\\Local\\x\\a.bin', 'a.bin', 'C:\\')).toBe(false)
-    expect(isUserContent('C:\\Windows\\big.dll', 'big.dll', 'C:\\')).toBe(false)
-    expect(isUserContent('/var/folders/x/movie.mkv', 'movie.mkv', '/var/folders/x')).toBe(true)
-    expect(isUserContent('/usr/lib/a.so', 'a.so', '/')).toBe(false)
-    expect(isUserContent('C:\\pagefile.sys', 'pagefile.sys', 'C:\\')).toBe(false)
+describe('walkUserFolders', () => {
+  const visited = (rootPath: string, tree: Record<string, string[]>): string[] => {
+    const s = new TreeStore(rootPath)
+    const add = (id: number, key: string): void => {
+      const subdirs = tree[key] ?? []
+      const ids = s.applyResult({ id, subdirs, bigFiles: [], smallBytes: 0, smallCount: 0, fileCount: 0, totalBytes: 0, skippedFiles: 0 })
+      ids.forEach((childId, i) => add(childId, subdirs[i] as string))
+    }
+    add(0, '')
+    const names: string[] = []
+    walkUserFolders(s, (node) => names.push(node.name))
+    return names.sort()
+  }
+
+  it('skips system and program folders with everything below them', () => {
+    expect(visited('/', { '': ['usr', 'home', 'Windows'], usr: ['share'], home: ['u'], u: ['AppData', 'Movies'], AppData: ['Local'] }))
+      .toEqual(['/', 'Movies', 'home', 'u'])
+  })
+
+  it('judges folders below the scan root, not above it', () => {
+    // A scan rooted inside AppData/Temp must not treat everything as system content.
+    expect(visited('/x/AppData/Local/Temp/scan', { '': ['films'], films: ['usr'] })).toEqual(['/x/AppData/Local/Temp/scan', 'films', 'usr'])
   })
 })

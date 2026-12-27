@@ -1,6 +1,6 @@
 import type {
   ChildrenRequest, ChildrenResult, DeleteRequest, DeleteResult, NodePathRequest, PathRequest, PathSegment,
-  ScanProgress, ScanSummary, StartScanResult
+  RestoredScan, ScanProgress, ScanSummary, SearchRequest, SearchResult, StartScanResult, TreemapRequest, TreemapResult
 } from './scan'
 import type { CompareResult, SnapshotDeleteRequest, SnapshotMeta, SnapshotsCompareRequest, SnapshotsListRequest } from './snapshots'
 import type { UpdateInfo } from './update'
@@ -19,6 +19,9 @@ export const IPC = {
   scanCancel: 'scan:cancel',
   scanChildren: 'scan:children',
   scanNodePath: 'scan:node-path',
+  scanTreemap: 'scan:treemap',
+  scanSearch: 'scan:search',
+  scanRestore: 'scan:restore',
   scanProgress: 'scan:progress',
   scanDone: 'scan:done',
   relaunchAsAdmin: 'app:relaunch-admin',
@@ -57,6 +60,12 @@ export interface DiskSweepApi {
   getChildren(request: ChildrenRequest): Promise<ChildrenResult>
   /** Folders from the scan root down to `nodeId` (inclusive). */
   getNodePath(request: NodePathRequest): Promise<PathSegment[]>
+  /** A folder and its visible descendants, several levels deep. */
+  getTreemap(request: TreemapRequest): Promise<TreemapResult>
+  /** Folders and big files whose name contains the query, largest first. */
+  searchScan(request: SearchRequest): Promise<SearchResult>
+  /** The last finished scan, reopened from disk (null if none, or if a scan was already started). */
+  restoreScan(): Promise<RestoredScan | null>
   /** Subscribe to live progress; returns an unsubscribe function. */
   onScanProgress(callback: (progress: ScanProgress) => void): () => void
   onScanDone(callback: (summary: ScanSummary) => void): () => void

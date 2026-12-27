@@ -17,6 +17,7 @@ export default defineConfig({
         '@shared': resolve('src/shared')
       }
     },
+    build: { minify: true },
     plugins: [react(), tailwindcss()]
   }
 })

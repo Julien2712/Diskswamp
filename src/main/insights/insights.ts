@@ -143,7 +143,7 @@ export function findOldDownloads(store: TreeStore, options: InsightsOptions): Do
     const node = store.nodes[stack.pop() as number]
     if (!node || node.removed) continue
     for (const file of node.bigFiles) {
-      if (file.mtimeMs > 0 && file.mtimeMs < limit) {
+      if (file.mtimeMs >= OLDEST_PLAUSIBLE_MS && file.mtimeMs < limit) {
         old.push({ path: join(store.getPath(node.id), file.name), name: file.name, kind: 'file', size: file.size, items: 1, mtimeMs: file.mtimeMs })
       }
     }
@@ -160,44 +160,49 @@ export function findOldDownloads(store: TreeStore, options: InsightsOptions): Do
   }
 }
 
-/** Places where a big, old file is not "forgotten" but part of the system or of an installed program. */
-const NOT_USER_CONTENT = [
-  /\/windows(\/|$)/, /\/program files( \(x86\))?(\/|$)/, /\/programdata(\/|$)/, /\/appdata(\/|$)/, /\/steamapps(\/|$)/,
-  /\/\$recycle\.bin(\/|$)/, /\/system volume information(\/|$)/, /\/node_modules(\/|$)/, /\/\.git(\/|$)/,
-  /^\/(usr|var|opt|snap|lib|lib64|bin|sbin|boot|etc|proc|sys|system|library|applications)(\/|$)/
-]
-const SYSTEM_FILE_NAMES = new Set(['pagefile.sys', 'hiberfil.sys', 'swapfile.sys'])
+/** System and program folders: a big, old file in there is not the user's own content. */
+const NOT_USER_FOLDERS = new Set([
+  'windows', 'program files', 'program files (x86)', 'programdata', 'appdata', 'steamapps',
+  '$recycle.bin', 'system volume information', 'node_modules', '.git'
+])
+/** Same, but only directly below the scan root. */
+const NOT_USER_AT_ROOT = new Set([
+  'usr', 'var', 'opt', 'snap', 'lib', 'lib64', 'bin', 'sbin', 'boot', 'etc', 'proc', 'sys', 'system', 'library', 'applications'
+])
+export const SYSTEM_FILE_NAMES = new Set(['pagefile.sys', 'hiberfil.sys', 'swapfile.sys'])
+
+/** Files dated before this come from archives or tools that store no real date: their age is unknown. */
+export const OLDEST_PLAUSIBLE_MS = Date.UTC(1990, 0, 1)
 
 /**
- * True when `path` looks like the user's own content. System and program folders are recognised by
- * their position *below the scan root*, so scanning a folder that merely sits under e.g. a temp or
- * AppData directory is not wrongly treated as system content.
+ * Calls `visit` for each folder holding user content; a system or program folder is skipped with
+ * everything below it. Folders are judged by their place *below the scan root*, so scanning a folder
+ * that merely sits under e.g. AppData is not wrongly treated as system content.
  */
-export function isUserContent(path: string, name: string, rootPath = ''): boolean {
-  if (SYSTEM_FILE_NAMES.has(name.toLowerCase())) return false
-  const normalize = (p: string): string => p.replace(/\\/g, '/').replace(/^[a-z]:/i, '').replace(/\/+$/, '').toLowerCase()
-  const root = normalize(rootPath)
-  let relative = normalize(path)
-  if (root && (relative === root || relative.startsWith(root + '/'))) relative = relative.slice(root.length)
-  if (!relative.startsWith('/')) relative = '/' + relative
-  return !NOT_USER_CONTENT.some((pattern) => pattern.test(relative))
+export function walkUserFolders(store: TreeStore, visit: (node: DirNode) => void): void {
+  const stack = [store.rootId]
+  while (stack.length > 0) {
+    const node = store.nodes[stack.pop() as number]
+    if (!node || node.removed) continue
+    if (node.parent >= 0) {
+      const name = node.name.toLowerCase()
+      if (NOT_USER_FOLDERS.has(name) || (node.parent === store.rootId && NOT_USER_AT_ROOT.has(name))) continue
+    }
+    visit(node)
+    for (const id of node.childIds) stack.push(id)
+  }
 }
 
 export function findForgottenFiles(store: TreeStore, options: InsightsOptions): ForgottenInsight {
   const limit = options.now - options.forgottenDays * DAY_MS
   const found: InsightItem[] = []
-  const stack = [store.rootId]
-  while (stack.length > 0) {
-    const node = store.nodes[stack.pop() as number]
-    if (!node || node.removed) continue
+  walkUserFolders(store, (node) => {
     for (const file of node.bigFiles) {
-      if (file.size < options.forgottenMinBytes || file.mtimeMs <= 0 || file.mtimeMs >= limit) continue
-      const path = join(store.getPath(node.id), file.name)
-      if (!isUserContent(path, file.name, store.rootPath)) continue
-      found.push({ path, name: file.name, kind: 'file', size: file.size, items: 1, mtimeMs: file.mtimeMs })
+      if (file.size < options.forgottenMinBytes || file.mtimeMs < OLDEST_PLAUSIBLE_MS || file.mtimeMs >= limit) continue
+      if (SYSTEM_FILE_NAMES.has(file.name.toLowerCase())) continue
+      found.push({ path: join(store.getPath(node.id), file.name), name: file.name, kind: 'file', size: file.size, items: 1, mtimeMs: file.mtimeMs })
     }
-    stack.push(...node.childIds)
-  }
+  })
   found.sort((a, b) => b.size - a.size)
   return {
     thresholdDays: options.forgottenDays,

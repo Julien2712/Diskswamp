@@ -29,3 +29,6 @@ export const CopyIcon = () => (<Icon><rect x="9" y="9" width="12" height="12" rx
 export const CompareIcon = () => (<Icon><path d="M7 4v16M17 4v16" /><path d="M3 8l4-4 4 4M13 16l4 4 4-4" /></Icon>)
 export const AppsIcon = () => (<Icon><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M17.5 14v7M14 17.5h7" /></Icon>)
 export const BoltIcon = () => (<Icon><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></Icon>)
+export const SearchIcon = () => (<Icon><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></Icon>)
+export const RevealIcon = () => (<Icon size={16}><path d="M14 4h6v6M20 4l-8 8" /><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" /></Icon>)
+export const ClockIcon = () => (<Icon><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></Icon>)

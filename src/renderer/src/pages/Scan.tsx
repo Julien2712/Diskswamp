@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { useDrives } from '../hooks/useDrives'
 import { useScan } from '../hooks/ScanContext'
 import { formatBytes } from '../lib/format'
 
 function formatDuration(ms: number): string {
+  if (ms < 1000) return '< 1s'
   const s = Math.round(ms / 1000)
   return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`
 }
@@ -13,6 +15,7 @@ export function Scan() {
   const { t, i18n } = useTranslation()
   const { scan, progress, summary, running, error, cancel } = useScan()
   const nf = new Intl.NumberFormat(i18n.language)
+  const { drives } = useDrives()
   const [elevationRefused, setElevationRefused] = useState(false)
 
   const relaunch = (): void => {
@@ -34,6 +37,9 @@ export function Scan() {
   const bytes = summary?.totalBytes ?? progress?.bytesScanned ?? 0
   const files = summary?.files ?? progress?.filesScanned ?? 0
   const dirs = summary?.dirs ?? progress?.dirsScanned ?? 0
+  // Scanning a whole drive: its used space tells how far we are. Never shows 100 % before the end.
+  const usedBytes = drives.find((d) => d.mountPoint === scan?.rootPath)?.usedBytes ?? 0
+  const percent = running && usedBytes > 0 ? Math.min(99, Math.floor((bytes / usedBytes) * 100)) : null
   const skipped = summary?.skipped ?? progress?.skipped ?? 0
 
   return (
@@ -42,15 +48,17 @@ export function Scan() {
       {error && <p role="alert" className="text-danger">{t('scan.error')}</p>}
 
       <div className="card p-6">
-        <div className="flex items-center gap-5">
-          <span className="relative grid size-16 shrink-0 place-items-center" role={running ? 'progressbar' : undefined} aria-label={t('scan.running')}>
-            <span className={`absolute inset-0 rounded-full border-4 border-accent-soft ${running ? 'border-t-accent animate-spin' : 'border-accent'}`} />
-            <span className="size-3 rounded-full bg-accent" />
-          </span>
-          <div>
-            <p className="text-5xl font-semibold tracking-tight tabular-nums" data-testid="scan-bytes">{formatBytes(bytes, i18n.language)}</p>
-            <p className="text-sm text-muted">{running ? t('scan.running') : ''}</p>
-          </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <p className="text-5xl font-semibold tracking-tight tabular-nums" data-testid="scan-bytes">{formatBytes(bytes, i18n.language)}</p>
+          {running && <p className="text-sm tabular-nums text-muted">{t('scan.running')}{percent !== null && ` ${percent} %`}</p>}
+        </div>
+        <div
+          className="mt-4 h-2.5 overflow-hidden rounded-full bg-panel2" role={running ? 'progressbar' : undefined} aria-label={t('scan.running')}
+          {...(percent !== null ? { 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': percent } : {})}
+        >
+          {percent === null && running
+            ? <div className="h-full w-1/3 animate-[slide_1.3s_ease-in-out_infinite] rounded-full bg-accent" />
+            : <div className={`h-full rounded-full transition-[width] duration-300 ${running ? 'bg-accent' : summary?.status === 'done' ? 'bg-ok' : 'bg-muted'}`} style={{ width: `${percent ?? (summary ? 100 : 0)}%` }} />}
         </div>
         <dl className="mt-5 grid grid-cols-3 gap-4">
           {[

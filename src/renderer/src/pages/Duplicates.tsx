@@ -179,7 +179,7 @@ function DuplicatesContent({ scan }: { scan: StartScanResult }) {
                             </div>
                             <button
                               type="button"
-                              className="btn btn-sm px-2"
+                              className="icon-btn"
                               title={t('menu.reveal')}
                               aria-label={t('menu.reveal')}
                               onClick={() => void window.api.revealItem({ scanId: scan.scanId, path: file.path })}

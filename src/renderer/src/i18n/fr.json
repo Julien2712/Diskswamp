@@ -8,7 +8,6 @@
     "explorer": "Explorateur",
     "insights": "Analyses",
     "settings": "Paramètres",
-    "lastScan": "Dernier scan",
     "categories": "Catégories",
     "duplicates": "Doublons",
     "compare": "Comparer",
@@ -20,15 +19,9 @@
   "home": {
     "title": "Vos disques",
     "version": "Version {{version}} sur {{platform}}",
-    "totalUsed": "Espace utilisé",
-    "totalFree": "Espace libre",
-    "totalDrives": "Disques",
-    "used": "utilisé",
-    "drives": "Disques",
     "tools": {
       "title": "Outils",
       "needScan": "Lancez un scan pour débloquer les outils d’analyse",
-      "ready": "Prêt — {{path}}",
       "explorer": {
         "name": "Explorateur",
         "desc": "Parcourez les dossiers par taille, en liste ou en treemap."
@@ -57,6 +50,11 @@
         "name": "Démarrage",
         "desc": "Choisissez ce qui se lance avec votre ordinateur."
       }
+    },
+    "lastScan": {
+      "title": "Dernier scan de {{path}}",
+      "subtitle": "{{size}} analysés, {{age}}",
+      "clean": "Nettoyer {{size}}"
     }
   },
   "settings": {
@@ -107,7 +105,9 @@
     },
     "fastError": "Le mode rapide a échoué, l'analyse standard a été utilisée ({{message}}).",
     "openExplorer": "Ouvrir l'explorateur",
-    "running": "Analyse en cours…"
+    "running": "Analyse en cours…",
+    "rescan": "Relancer l’analyse de {{path}}",
+    "rescanShort": "Relancer l’analyse"
   },
   "explorer": {
     "treeLabel": "Dossiers triés par taille",
@@ -492,5 +492,17 @@
     "download": "Télécharger",
     "later": "Plus tard",
     "toggle": "Vérifier les mises à jour au démarrage (contacte GitHub uniquement pour le numéro de version)"
+  },
+  "search": {
+    "title": "Rechercher",
+    "placeholder": "Rechercher un dossier, un fichier, une page…",
+    "placeholderNoScan": "Aller à une page…",
+    "pages": "Aller à",
+    "results_one": "{{count}} résultat dans le scan",
+    "results_other": "{{count}} résultats dans le scan, du plus gros au plus petit",
+    "nothing": "Rien trouvé avec ce nom.",
+    "needScan": "Analysez un disque pour chercher dans ses fichiers.",
+    "partial": "Analyse en cours : résultats partiels.",
+    "scope": "Cherche dans les dossiers et les fichiers de plus de 1 Mo."
   }
 }

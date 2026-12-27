@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { open, stat } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
 import type { DuplicateGroup, DuplicatesPhase } from '@shared/duplicates'
-import { isUserContent } from '../insights/insights'
+import { SYSTEM_FILE_NAMES, walkUserFolders } from '../insights/insights'
 import type { TreeStore } from '../scanner/tree-store'
 
 export interface Candidate {
@@ -33,17 +33,17 @@ export interface FindResult {
 /** Every big file of the scan that lives in user content (not in system or program folders). */
 export function collectCandidates(store: TreeStore, minBytes: number): Candidate[] {
   const out: Candidate[] = []
-  for (const node of store.nodes) {
-    if (node.removed || node.bigFiles.length === 0) continue
+  walkUserFolders(store, (node) => {
+    if (node.bigFiles.length === 0) return
     const dir = store.getPath(node.id)
     const sep = dir.includes('\\') ? '\\' : '/'
     for (const file of node.bigFiles) {
       if (file.size < minBytes) continue
       const path = dir.endsWith(sep) ? dir + file.name : dir + sep + file.name
-      if (!isUserContent(path, file.name, store.rootPath)) continue
+      if (SYSTEM_FILE_NAMES.has(file.name.toLowerCase())) continue
       out.push({ path, size: file.size, mtimeMs: file.mtimeMs })
     }
-  }
+  })
   return out
 }
 
@@ -102,9 +102,31 @@ function keepShared<T>(items: T[], key: (item: T) => string): T[][] {
   return [...map.values()].filter((list) => list.length > 1)
 }
 
+/** Small reads are cheap to overlap; whole files two at a time, so a spinning disk is not thrashed. */
+const SAMPLE_CONCURRENCY = 8
+const FULL_CONCURRENCY = 2
+
+/** Runs `work` over the items with a few running at once. Stops at the first error. */
+async function eachParallel<T>(items: T[], concurrency: number, work: (item: T, index: number) => Promise<void>): Promise<void> {
+  let next = 0
+  let failed = false
+  const lane = async (): Promise<void> => {
+    while (!failed && next < items.length) {
+      const index = next++
+      try {
+        await work(items[index] as T, index)
+      } catch (error) {
+        failed = true
+        throw error
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, lane))
+}
+
 /**
  * Finds files with identical content: same size → same sampled bytes → same full SHA-256.
- * Files are read one at a time (kind to spinning disks) and re-checked against their scanned size,
+ * Only a few files are read at once, and each is re-checked against its scanned size,
  * so a file changed since the scan is skipped rather than reported wrongly.
  */
 export async function findDuplicates(candidates: Candidate[], options: FindOptions = DEFAULT_FIND_OPTIONS): Promise<FindResult> {
@@ -120,27 +142,33 @@ export async function findDuplicates(candidates: Candidate[], options: FindOptio
   // Hard links share their data: removing one copy frees nothing, so count each inode once.
   const seen = new Set<string>()
   const unique: Candidate[] = []
-  for (const c of shared) {
+  const ids = new Array<{ id: string; known: boolean } | null>(shared.length).fill(null)
+  await eachParallel(shared, SAMPLE_CONCURRENCY, async (c, i) => {
+    if (isCancelled()) return
     try {
       const s = await stat(c.path, { bigint: true })
-      if (Number(s.size) !== c.size) { unreadable += 1; continue }
-      const id = `${s.dev}:${s.ino}`
-      if (s.ino !== 0n && seen.has(id)) continue
-      seen.add(id)
-      unique.push(c)
+      if (Number(s.size) === c.size) ids[i] = { id: `${s.dev}:${s.ino}`, known: s.ino !== 0n }
+      else unreadable += 1
     } catch {
       unreadable += 1
     }
-  }
+  })
+  shared.forEach((c, i) => {
+    const link = ids[i]
+    if (!link || (link.known && seen.has(link.id))) return
+    seen.add(link.id)
+    unique.push(c)
+  })
 
   let result: DuplicateGroup[]
   try {
+    if (isCancelled()) throw new Cancelled()
     // Phase 1: cheap sampled hash.
     const bySize = keepShared(unique, (c) => String(c.size))
     const toSample = bySize.flat()
     const sampled: (Candidate & { sample: string })[] = []
     let done = 0
-    for (const c of toSample) {
+    await eachParallel(toSample, SAMPLE_CONCURRENCY, async (c) => {
       if (isCancelled()) throw new Cancelled()
       try {
         sampled.push({ ...c, sample: await sampleHash(c.path, c.size, options.sampleBytes) })
@@ -150,14 +178,14 @@ export async function findDuplicates(candidates: Candidate[], options: FindOptio
       }
       done += 1
       if (done % 20 === 0) progress('partial', done, toSample.length)
-    }
+    })
     progress('partial', toSample.length, toSample.length)
 
     // Phase 2: full hash of what still looks identical.
     const maybe = keepShared(sampled, (c) => `${c.size}:${c.sample}`).flat()
     let fullDone = 0
     const hashed: (Candidate & { hash: string })[] = []
-    for (const c of maybe) {
+    await eachParallel(maybe, FULL_CONCURRENCY, async (c) => {
       if (isCancelled()) throw new Cancelled()
       try {
         const hash = await fullHash(c.path, isCancelled, (n) => {
@@ -170,8 +198,10 @@ export async function findDuplicates(candidates: Candidate[], options: FindOptio
       }
       fullDone += 1
       progress('full', fullDone, maybe.length)
-    }
+    })
 
+    // Parallel reads finish in any order: sort so results never change between two runs.
+    hashed.sort((a, b) => (a.path < b.path ? -1 : 1))
     result = keepShared(hashed, (c) => `${c.size}:${c.hash}`).map((list) => ({
       id: (list[0] as { hash: string }).hash,
       size: (list[0] as Candidate).size,

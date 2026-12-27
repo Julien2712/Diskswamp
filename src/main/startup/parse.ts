@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import type { StartupItem, StartupSource } from '@shared/startup'
 import { recogniseProgram } from './known'
 
@@ -48,7 +49,8 @@ export function parseStartup(raw: RawStartup[]): { item: StartupItem; target: St
     const enabled = source === 'registry' || source === 'folder' ? isApprovedEnabled(r.approved) : str(r.state).toLowerCase() !== 'disabled' && str(r.state).toLowerCase() !== 'manual'
     out.push({
       item: {
-        id: `s${out.length}`,
+        // Derived from the item itself: an id kept by the page still means the same item after a refresh.
+        id: createHash('sha1').update(key).digest('hex').slice(0, 16),
         name,
         command,
         source,

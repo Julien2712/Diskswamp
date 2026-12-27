@@ -153,9 +153,9 @@ function CompareContent({ scan }: { scan: StartScanResult }) {
                   </div>
                   {c.after > 0 && (
                     <div className="flex shrink-0 gap-1.5">
-                      <button type="button" className="btn btn-sm px-2" title={t('menu.reveal')} aria-label={t('menu.reveal')}
+                      <button type="button" className="icon-btn" title={t('menu.reveal')} aria-label={t('menu.reveal')}
                         onClick={() => void window.api.revealItem({ scanId: scan.scanId, path: c.path })}><FolderIcon /></button>
-                      <button type="button" className="btn btn-sm btn-ghost-danger px-2" title={t('menu.trash')} aria-label={t('menu.trash')}
+                      <button type="button" className="icon-btn icon-btn-danger" title={t('menu.trash')} aria-label={t('menu.trash')}
                         onClick={() => flow.request({ name: c.name, path: c.path, size: c.after, items: 0, kind: 'dir' }, false)}><TrashIcon /></button>
                     </div>
                   )}

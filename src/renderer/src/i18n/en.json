@@ -8,7 +8,6 @@
     "explorer": "Explorer",
     "insights": "Insights",
     "settings": "Settings",
-    "lastScan": "Last scan",
     "categories": "Categories",
     "duplicates": "Duplicates",
     "compare": "Compare",
@@ -20,15 +19,9 @@
   "home": {
     "title": "Your drives",
     "version": "Version {{version}} on {{platform}}",
-    "totalUsed": "Used space",
-    "totalFree": "Free space",
-    "totalDrives": "Drives",
-    "used": "used",
-    "drives": "Drives",
     "tools": {
       "title": "Tools",
       "needScan": "Scan a drive to unlock the analysis tools",
-      "ready": "Ready — {{path}}",
       "explorer": {
         "name": "Explorer",
         "desc": "Browse folders by size, as a list or a treemap."
@@ -57,6 +50,11 @@
         "name": "Startup",
         "desc": "Choose what launches with your computer."
       }
+    },
+    "lastScan": {
+      "title": "Last scan of {{path}}",
+      "subtitle": "{{size}} analysed, {{age}}",
+      "clean": "Clean up {{size}}"
     }
   },
   "settings": {
@@ -107,7 +105,9 @@
     },
     "fastError": "Fast mode failed, the standard scan was used instead ({{message}}).",
     "openExplorer": "Open explorer",
-    "running": "Scanning…"
+    "running": "Scanning…",
+    "rescan": "Scan {{path}} again",
+    "rescanShort": "Scan again"
   },
   "explorer": {
     "treeLabel": "Folders sorted by size",
@@ -492,5 +492,17 @@
     "download": "Download",
     "later": "Later",
     "toggle": "Check for updates at startup (contacts GitHub only for the version number)"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search a folder, a file, a page…",
+    "placeholderNoScan": "Go to a page…",
+    "pages": "Go to",
+    "results_one": "{{count}} result in the scan",
+    "results_other": "{{count}} results in the scan, largest first",
+    "nothing": "Nothing found with that name.",
+    "needScan": "Scan a drive to search its files.",
+    "partial": "Scan in progress: results are partial.",
+    "scope": "Searches folders and files over 1 MB."
   }
 }

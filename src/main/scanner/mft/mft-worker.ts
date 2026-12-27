@@ -1,6 +1,7 @@
 import { closeSync, openSync, readSync } from 'node:fs'
 import { parentPort } from 'node:worker_threads'
-import { scanMft, type MftColumns, type MftProgress } from './mft-scan'
+import type { TreeColumns } from '../columns'
+import { scanMft, type MftProgress } from './mft-scan'
 
 export interface MftRequest {
   devicePath: string
@@ -10,7 +11,7 @@ export interface MftRequest {
 
 export type MftMessage =
   | ({ type: 'progress' } & MftProgress)
-  | { type: 'done'; columns: MftColumns; files: number; dirs: number; bytes: number; corruptRecords: number }
+  | { type: 'done'; columns: TreeColumns; files: number; dirs: number; bytes: number; corruptRecords: number }
   | { type: 'error'; code: string; message: string }
 
 if (!parentPort) throw new Error('mft-worker must run inside a worker thread')

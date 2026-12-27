@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, open, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ChangeEntry, CompareResult, SnapshotMeta } from '@shared/snapshots'
 import type { TreeStore } from '../scanner/tree-store'
@@ -102,6 +102,24 @@ export function meta(snapshot: Snapshot): SnapshotMeta {
   return { id: snapshot.id, rootPath: snapshot.rootPath, takenAt: snapshot.takenAt, totalBytes: snapshot.totalBytes, files: snapshot.files }
 }
 
+const HEAD_BYTES = 8192
+
+/** Reads only the fields written before the (possibly huge) folder list. */
+async function readHead(path: string): Promise<Snapshot> {
+  const handle = await open(path, 'r')
+  let head: string
+  try {
+    const buffer = Buffer.alloc(HEAD_BYTES)
+    const { bytesRead } = await handle.read(buffer, 0, HEAD_BYTES, 0)
+    head = buffer.toString('utf8', 0, bytesRead)
+  } finally {
+    await handle.close()
+  }
+  const end = head.indexOf(',"dirs":[')
+  if (end < 0) return JSON.parse(await readFile(path, 'utf8')) as Snapshot
+  return { ...(JSON.parse(head.slice(0, end) + '}') as Snapshot), dirs: [] }
+}
+
 /** Snapshots stored as JSON files in one directory. */
 export class SnapshotStore {
   constructor(private readonly dir: string) {}
@@ -124,7 +142,7 @@ export class SnapshotStore {
     for (const name of names) {
       if (!name.startsWith(prefix) || !name.endsWith('.json')) continue
       try {
-        const snap = JSON.parse(await readFile(join(this.dir, name), 'utf8')) as Snapshot
+        const snap = await readHead(join(this.dir, name))
         if (snap.version === 1) metas.push(meta(snap))
       } catch {
         // corrupted file: ignore
